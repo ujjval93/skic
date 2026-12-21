@@ -1,3 +1,4 @@
+import "./home.css";
 import prisma from "@/lib/prisma";
 import PublicNavbar from "@/components/layout/PublicNavbar";
 import HeroSection from "@/components/layout/HeroSection";
@@ -28,35 +29,30 @@ export default async function HomePage() {
   ]);
 
   return (
-    <main className="w-full">
+    <div className="school-home">
       <PublicNavbar />
-
-      <HeroSection />
-
-      <AffiliationSection />
-
-      <SchoolStatsSection
-        studentCount={studentCount}
-        teacherCount={teacherCount}
-      />
-
-      <AboutSection studentCount={studentCount} teacherCount={teacherCount} />
-
-      <WhyChooseSection />
-
-      <NewsSection announcements={announcements} />
-
-      <AcademicSection />
-
-      <AdmissionSection />
-
-      <ContactSection />
-
-      <div className="bg-blue-950 p-8 text-center text-white"><a className="font-semibold underline" href="/list/results">View your results in the school portal</a></div>
-
-      <MapSection />
-
+      <main>
+        <HeroSection />
+        <SchoolStatsSection
+          studentCount={studentCount}
+          teacherCount={teacherCount}
+        />
+        <div className="frame block-space pair" id="about">
+          <AboutSection />
+          <AffiliationSection />
+        </div>
+        <AcademicSection />
+        <WhyChooseSection />
+        <AdmissionSection />
+        <NewsSection announcements={announcements} />
+        <div className="wash" id="contact">
+          <div className="frame block-space pair">
+            <ContactSection />
+            <MapSection />
+          </div>
+        </div>
+      </main>
       <PublicFooter />
-    </main>
+    </div>
   );
 }

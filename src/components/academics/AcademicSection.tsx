@@ -1,63 +1,38 @@
 const programs = [
   {
     title: "Science & Technology",
-    description:
-      "State-of-the-art labs and a dedicated STEM curriculum.",
-    color: "text-blue-600",
+    description: "State-of-the-art labs and a dedicated STEM curriculum.",
   },
   {
     title: "Arts & Humanities",
-    description:
-      "Visual arts, music, and creative writing programs.",
-    color: "text-orange-500",
+    description: "Visual arts, music, and creative writing programs.",
   },
   {
     title: "Athletics & Sports",
-    description:
-      "Multiple sports teams and modern facilities.",
-    color: "text-green-600",
+    description: "Multiple sports teams and modern facilities.",
   },
   {
     title: "Global Exchange",
-    description:
-      "Exchange programs with partner schools nationwide.",
-    color: "text-pink-600",
+    description: "Exchange programs with partner schools nationwide.",
   },
 ];
 
-const AcademicSection = () => {
+export default function AcademicSection() {
   return (
-    <section id="academics" className="bg-gray-50 py-16 md:py-20">
-      <div className="mx-auto max-w-7xl px-4 md:px-8">
-        <div className="mb-10 text-center">
-          <span className="text-xs font-semibold uppercase tracking-wide text-yellow-500">
-            Excellence In Every Field
-          </span>
-
-          <h2 className="mt-2 text-3xl font-bold text-blue-700 md:text-4xl">
-            Academic Programs
-          </h2>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {programs.map((program) => (
-            <div
-              key={program.title}
-              className="rounded-lg bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
-            >
-              <h3 className={`mb-2 font-semibold ${program.color}`}>
-                {program.title}
-              </h3>
-
-              <p className="text-sm leading-6 text-gray-500">
-                {program.description}
-              </p>
-            </div>
+    <section id="academics" className="wash">
+      <div className="frame block-space">
+        <p className="kicker">Academics</p>
+        <h2>Academic programs</h2>
+        <div className="programs">
+          {programs.map(({ title, description }, index) => (
+            <article key={title}>
+              <span aria-hidden="true">0{index + 1}</span>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </article>
           ))}
         </div>
       </div>
     </section>
   );
-};
-
-export default AcademicSection;
+}
