@@ -15,10 +15,10 @@ const Pagination = ({ page, count }: { page: number; count: number }) => {
     router.push(`${window.location.pathname}?${params}`);
   };
   return (
-    <div className="flex items-center justify-between gap-2 p-4 text-sm text-slate-500">
+    <div className="flex items-center justify-between gap-2 px-1 py-4 text-sm text-[#78716C]">
       <button
         disabled={!hasPrev}
-        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition-colors duration-200 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
+        className="h-9 rounded-md border border-[#E7E5E4] bg-white px-3 text-[13px] font-medium text-[#57534E] transition-colors duration-150 hover:bg-[#FAFAF9] disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
         onClick={() => {
           changePage(page - 1);
         }}
@@ -33,10 +33,11 @@ const Pagination = ({ page, count }: { page: number; count: number }) => {
             return (
               <button
                 key={pageIndex}
-                className={`flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 transition-colors duration-200 ${
+                aria-current={page === pageIndex ? "page" : undefined}
+                className={`flex h-9 min-w-9 items-center justify-center rounded-md border px-2 text-[13px] font-medium transition-colors duration-150 ${
                   page === pageIndex
-                    ? "border-blue-600 bg-blue-600 text-white"
-                    : "border-transparent text-slate-600 hover:border-slate-200 hover:bg-slate-50"
+                    ? "border-[#1D4ED8] bg-[#1D4ED8] text-white"
+                    : "border-transparent text-[#57534E] hover:border-[#E7E5E4] hover:bg-[#FAFAF9]"
                 }`}
                 onClick={() => {
                   changePage(pageIndex);
@@ -49,7 +50,7 @@ const Pagination = ({ page, count }: { page: number; count: number }) => {
         )}
       </div>
       <button
-        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 transition-colors duration-200 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
+        className="h-9 rounded-md border border-[#E7E5E4] bg-white px-3 text-[13px] font-medium text-[#57534E] transition-colors duration-150 hover:bg-[#FAFAF9] disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
         disabled={!hasNext}
         onClick={() => {
           changePage(page + 1);

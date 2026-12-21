@@ -146,9 +146,9 @@ const FormModal = ({
 
   const bgColor =
     type === "create"
-      ? "bg-blue-600 text-white hover:bg-blue-700"
+      ? "bg-[#1D4ED8] text-white hover:bg-[#1E3A8A]"
       : type === "update"
-      ? "bg-blue-50 text-blue-700 hover:bg-blue-100"
+      ? "border border-[#E7E5E4] bg-white text-[#57534E] hover:bg-[#FAFAF9]"
       : "bg-red-50 text-red-700 hover:bg-red-100";
 
   const [open, setOpen] = useState(false);
@@ -198,7 +198,7 @@ const FormModal = ({
     <>
       <button
         aria-label={`${type} ${table}`}
-        className={`${size} flex items-center justify-center rounded-lg transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 ${bgColor}`}
+        className={`${size} flex items-center justify-center rounded-md transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 ${bgColor}`}
         onClick={() => setOpen(true)}
       >
         <Image
@@ -210,7 +210,7 @@ const FormModal = ({
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-3 backdrop-blur-sm sm:p-5">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-stone-950/30 p-3 sm:p-5">
           <div
             className="
               relative
@@ -218,11 +218,11 @@ const FormModal = ({
               max-h-[90vh]
               max-w-5xl
               overflow-y-auto
-              rounded-2xl
+              rounded-lg
               border
-              border-slate-200
+              border-[#E7E5E4]
               bg-white
-              shadow-2xl
+              shadow-lg
             "
           >
             {/* Close button */}
@@ -239,12 +239,12 @@ const FormModal = ({
                 w-8
                 items-center
                 justify-center
-                rounded-lg
-                bg-slate-100
+                rounded-md
+                bg-[#F7F6F2]
                 text-slate-600
                 transition-colors
                 duration-200
-                hover:bg-slate-200
+                hover:bg-[#E7E5E4]
                 focus-visible:outline-none
                 focus-visible:ring-2
                 focus-visible:ring-blue-200

@@ -1,10 +1,55 @@
 @import "tailwindcss";
 
+:root {
+  color-scheme: light;
+  --skic-canvas: #f7f6f2;
+  --skic-surface: #ffffff;
+  --skic-ink: #1c1917;
+  --skic-text: #57534e;
+  --skic-muted: #78716c;
+  --skic-border: #e7e5e4;
+  --skic-blue: #1d4ed8;
+  --skic-blue-deep: #1e3a8a;
+  --skic-blue-soft: #eff6ff;
+}
+
+@layer base {
+  body {
+    background: var(--skic-canvas);
+    color: var(--skic-ink);
+    font-family: var(--font-plus-jakarta-sans), sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  :where(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid #93b4f3;
+    outline-offset: 2px;
+  }
+}
+
+main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) {
+  border-color: var(--skic-border);
+  border-radius: 6px;
+  color: var(--skic-ink);
+  font-family: inherit;
+}
+
+main input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+main select:not([multiple]) {
+  height: 40px;
+}
+
+main :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea):focus {
+  border-color: var(--skic-blue);
+}
+
 .react-calendar {
   width: 100% !important;
   border: none !important;
-  color: #0f172a !important;
-  font-family: "Inter", sans-serif !important;
+  color: var(--skic-ink) !important;
+  font-family: inherit !important;
 }
 
 .react-calendar__navigation__label__labelText {
@@ -12,14 +57,14 @@
 }
 
 .react-calendar__tile--active {
-  background-color: #2563eb !important;
+  background-color: var(--skic-blue) !important;
   color: white !important;
 }
 
 .react-calendar__tile:enabled:hover,
 .react-calendar__tile:enabled:focus {
-  background-color: #eff6ff !important;
-  color: #1d4ed8 !important;
+  background-color: var(--skic-blue-soft) !important;
+  color: var(--skic-blue) !important;
 }
 
 .rbc-btn-group:first-child {
@@ -36,21 +81,22 @@
 }
 
 .rbc-btn-group:last-child button {
-  border: 1px solid #e2e8f0 !important;
+  border: 1px solid var(--skic-border) !important;
   background-color: white !important;
-  color: #475569 !important;
+  color: var(--skic-muted) !important;
   margin-left: 2px !important;
+  border-radius: 6px !important;
 }
 
 .rbc-toolbar button.rbc-active {
-  background-color: #eff6ff !important;
+  background-color: var(--skic-blue-soft) !important;
   border-color: #bfdbfe !important;
-  color: #1d4ed8 !important;
+  color: var(--skic-blue) !important;
   box-shadow: none !important;
 }
 
 .rbc-time-view {
-  border-color: #e2e8f0 !important;
+  border-color: var(--skic-border) !important;
 }
 
 .rbc-time-header {
@@ -70,7 +116,7 @@
 }
 
 .rbc-timeslot-group {
-  background-color: #f8fafc !important;
+  background-color: #fafaf9 !important;
 }
 
 .rbc-day-slot {
@@ -80,19 +126,49 @@
 .rbc-event {
   border: 1px solid #bfdbfe !important;
   border-radius: 6px !important;
-  background-color: #eff6ff !important;
-  color: #1e40af !important;
+  background-color: var(--skic-blue-soft) !important;
+  color: var(--skic-blue) !important;
   padding: 6px 8px !important;
   margin: 4px !important;
   width: calc(100% - 8px) !important;
 }
 
-.rbc-event-label{
-  color: #64748b !important;
+.rbc-event-label {
+  color: var(--skic-muted) !important;
   margin-bottom: 5px;
 }
 
+main button[aria-label^="Filter "],
+main button[aria-label^="Sort "] {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  border: 1px solid var(--skic-border);
+  border-radius: 6px;
+  background: var(--skic-surface);
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
 
+main button[aria-label^="Filter "]:hover,
+main button[aria-label^="Sort "]:hover {
+  border-color: #d6d3d1;
+  background: #fafaf9;
+}
+
+main form button[type="submit"] {
+  min-height: 40px;
+  border-radius: 6px;
+  padding-inline: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  background-color: var(--skic-blue);
+  color: white;
+  transition: background-color 150ms ease;
+}
+
+main form button[type="submit"]:hover {
+  background-color: var(--skic-blue-deep);
+}
 
 @keyframes marquee {
   from {

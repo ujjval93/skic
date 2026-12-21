@@ -10,6 +10,8 @@ import PublicFooter from "@/components/layout/PublicFooter";
 import AboutSection from "@/components/about/AboutSection";
 import ResultSection from "@/components/layout/ResultSection";
 import AffiliationSection from "@/components/layout/AffiliationSection";
+import WhyChooseSection from "@/components/layout/WhyChooseSection";
+import SchoolStatsSection from "@/components/layout/SchoolStatsSection";
 
 export default async function HomePage() {
   const [studentCount, teacherCount, announcements] = await Promise.all([
@@ -27,16 +29,18 @@ export default async function HomePage() {
     <main className="w-full">
       <PublicNavbar />
 
-      <HeroSection
+      <HeroSection studentCount={studentCount} teacherCount={teacherCount} />
+
+      <AffiliationSection />
+
+      <SchoolStatsSection
         studentCount={studentCount}
         teacherCount={teacherCount}
       />
 
-      <AffiliationSection />
+      <AboutSection studentCount={studentCount} teacherCount={teacherCount} />
 
-      < AboutSection
-        studentCount={studentCount}
-        teacherCount={teacherCount} />
+      <WhyChooseSection />
 
       <NewsSection announcements={announcements} />
 

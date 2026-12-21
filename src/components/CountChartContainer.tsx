@@ -12,10 +12,10 @@ const CountChartContainer = async () => {
   const girls = data.find((d) => d.sex === "FEMALE")?._count || 0;
 
   return (
-    <div className="h-full w-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="h-full w-full rounded-md border border-[#E7E5E4] bg-white p-4">
       {/* TITLE */}
       <div className="flex justify-between items-center">
-        <h1 className="text-lg font-semibold text-slate-900">Students</h1>
+        <h2 className="text-base font-semibold text-[#1C1917]">Students</h2>
         <Image src="/moreDark.png" alt="" width={20} height={20} />
       </div>
       {/* CHART */}

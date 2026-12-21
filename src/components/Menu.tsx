@@ -1,7 +1,6 @@
 import { currentUser } from "@clerk/nextjs/server";
-import Image from "next/image";
-import Link from "next/link";
 import LogoutButton from "./LogoutButton";
+import MenuLink from "./MenuLink";
 
 const menuItems = [
   {
@@ -149,27 +148,13 @@ const Menu = async ({ mobile = false }: { mobile?: boolean }) => {
                   : item.href;
 
               return (
-                <Link
+                <MenuLink
                   href={href}
                   key={item.label}
-                  className={
-                    mobile
-                      ? "flex w-full items-center gap-3 rounded-lg px-3 py-3 text-slate-600 transition-colors duration-200 hover:bg-slate-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200"
-                      : "flex items-center justify-center gap-3 rounded-lg px-2 py-2.5 text-slate-600 transition-colors duration-200 hover:bg-slate-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 lg:justify-start"
-                  }
-                >
-                  <Image
-                    src={item.icon}
-                    alt={item.label}
-                    width={20}
-                    height={20}
-                    className="shrink-0"
-                  />
-
-                  <span className={mobile ? "block" : "hidden lg:block"}>
-                    {item.label}
-                  </span>
-                </Link>
+                  icon={item.icon}
+                  label={item.label}
+                  mobile={mobile}
+                />
               );
             })}
 
@@ -177,6 +162,7 @@ const Menu = async ({ mobile = false }: { mobile?: boolean }) => {
               <LogoutButton
                 icon="/logout.png"
                 label="Logout"
+                mobile={mobile}
               />
             )}
           </div>

@@ -14,12 +14,12 @@ const EventList = async ({ dateParam }: { dateParam: string | undefined }) => {
 
   return data.length ? data.map((event) => (
     <div
-      className="rounded-lg border border-slate-200 border-l-4 border-l-blue-500 bg-white p-4 shadow-sm"
+      className="rounded-md border border-[#E7E5E4] bg-[#FAFAF9] p-4"
       key={event.id}
     >
       <div className="flex items-center justify-between">
-        <h1 className="font-semibold text-slate-900">{event.title}</h1>
-        <span className="text-xs text-slate-500">
+        <h2 className="font-semibold text-[#1C1917]">{event.title}</h2>
+        <span className="text-xs text-[#78716C]">
           {event.startTime.toLocaleTimeString("en-UK", {
             hour: "2-digit",
             minute: "2-digit",
@@ -27,10 +27,10 @@ const EventList = async ({ dateParam }: { dateParam: string | undefined }) => {
           })}
         </span>
       </div>
-      <p className="mt-2 text-sm text-slate-600">{event.description}</p>
+      <p className="mt-2 text-sm text-[#57534E]">{event.description}</p>
     </div>
   )) : (
-    <p className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500">
+    <p className="rounded-md border border-[#E7E5E4] bg-[#FAFAF9] p-4 text-sm text-[#78716C]">
       No events scheduled for this day.
     </p>
   );

@@ -29,7 +29,7 @@ const InputField = ({
           : "flex w-full min-w-0 flex-col gap-2"
       }
     >
-      <label className="text-sm font-medium text-slate-600">
+      <label className="text-[13px] font-medium text-[#57534E]">
         {label}
       </label>
 
@@ -39,20 +39,20 @@ const InputField = ({
         {...inputProps}
         defaultValue={defaultValue}
         className="
-          h-11
+          h-10
           w-full
           min-w-0
-          rounded-lg
+          rounded-md
           border
-          border-slate-300
+          border-[#E7E5E4]
           bg-white
           px-3
           text-sm
-          text-slate-700
+          text-[#1C1917]
           outline-none
           transition-colors
           duration-200
-          placeholder:text-slate-400
+          placeholder:text-[#78716C]
           focus:border-blue-500
           focus:ring-2
           focus:ring-blue-100
@@ -60,7 +60,7 @@ const InputField = ({
       />
 
       {error?.message && (
-        <p className="text-sm text-red-600">
+        <p className="text-[13px] text-red-700">
           {error.message.toString()}
         </p>
       )}

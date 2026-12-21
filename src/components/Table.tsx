@@ -8,10 +8,10 @@ const Table = ({
   data: any[];
 }) => {
   return (
-    <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div className="mt-5 overflow-x-auto rounded-md border border-[#E7E5E4] bg-white">
       <table className="w-full min-w-160 border-collapse">
-        <thead className="bg-slate-50">
-          <tr className="text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <thead className="bg-[#FAFAF9]">
+          <tr className="text-left text-[11px] font-semibold uppercase tracking-[0.04em] text-[#78716C]">
             {columns.map((col) => (
               <th
                 key={col.accessor}
@@ -22,14 +22,14 @@ const Table = ({
             ))}
           </tr>
         </thead>
-        <tbody className="[&_td]:px-4 [&_td]:py-3">
+        <tbody className="[&_td]:border-t [&_td]:border-[#F0EEEB] [&_td]:px-4 [&_td]:py-3.5 [&_tr:hover]:bg-[#FAFAF9]">
           {data.length ? (
             data.map((item) => renderRow(item))
           ) : (
             <tr>
               <td
                 colSpan={columns.length}
-                className="py-10 text-center text-sm text-slate-500"
+                className="py-12 text-center text-sm text-[#78716C]"
               >
                 No records found.
               </td>

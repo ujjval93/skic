@@ -1,6 +1,7 @@
 import Announcements from "@/components/Announcements";
 import BigCalendarContainer from "@/components/BigCalendarContainer";
 import EventCalendar from "@/components/EventCalendar";
+import PageHeading from "@/components/PageHeading";
 import prisma from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
 
@@ -17,10 +18,12 @@ const StudentPage = async () => {
   console.log("Clerk userId:", userId, "| classes found:", classItem.length);
 
   return (
-    <div className="p-4 flex gap-4 flex-col xl:flex-row">
+    <div className="space-y-5 p-4 sm:p-5">
+      <PageHeading title="Student dashboard" description="Your schedule and school updates." />
+      <div className="flex flex-col gap-5 xl:flex-row">
       {/* LEFT */}
       <div className="w-full xl:w-2/3">
-        <div className="h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="h-full rounded-md border border-[#E7E5E4] bg-white p-4">
           {classItem[0] ? (
             <>
               <h1 className="text-xl font-semibold text-slate-900">
@@ -39,9 +42,10 @@ const StudentPage = async () => {
         </div>
       </div>
       {/* RIGHT */}
-      <div className="w-full xl:w-1/3 flex flex-col gap-8">
+      <div className="flex w-full flex-col gap-5 xl:w-1/3">
         <EventCalendar />
         <Announcements />
+      </div>
       </div>
     </div>
   );

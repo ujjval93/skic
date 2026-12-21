@@ -88,7 +88,7 @@ const AdminLoginPage = () => {
   const busy = fetchStatus === "fetching" || checking;
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-8">
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] px-4 py-8">
       <form
         onSubmit={handleSubmit}
         className="
@@ -97,9 +97,9 @@ const AdminLoginPage = () => {
           overflow-hidden
           rounded-xl
           border-t-4
-          border-blue-600
+          border-[#1D4ED8]
           bg-white
-          shadow-xl
+          shadow-lg
           ring-1
           ring-slate-200
         "
@@ -124,8 +124,8 @@ const AdminLoginPage = () => {
               mt-4
               text-center
               text-[21px]
-              font-bold
-              tracking-[0.3px]
+              font-semibold
+              tracking-normal
               text-slate-900
               sm:text-[22px]
             "
@@ -134,7 +134,7 @@ const AdminLoginPage = () => {
           </h1>
 
           {/* Login Heading */}
-          <h2 className="mt-11 text-sm font-medium text-slate-700">
+          <h2 className="mt-8 text-sm font-semibold text-slate-800">
             Administrator Login
           </h2>
 
@@ -165,9 +165,9 @@ const AdminLoginPage = () => {
               className="
                 h-10.25
                 w-full
-                rounded-lg
+                rounded-md
                 border
-                border-slate-300
+                border-slate-200
                 bg-white
                 px-3
                 text-[14px]
@@ -208,9 +208,9 @@ const AdminLoginPage = () => {
               className="
                 h-10.25
                 w-full
-                rounded-lg
+                rounded-md
                 border
-                border-slate-300
+                border-slate-200
                 bg-white
                 px-3
                 text-[14px]
@@ -239,14 +239,14 @@ const AdminLoginPage = () => {
               mt-6
               h-10.25
               w-full
-              rounded-lg
-              bg-blue-600
+              rounded-md
+              bg-[#1D4ED8]
               px-4
               text-[14px]
               font-semibold
               text-white
               transition-colors
-              hover:bg-blue-700
+              hover:bg-[#1E3A8A]
               disabled:cursor-not-allowed
               disabled:opacity-60
             "
@@ -260,7 +260,7 @@ const AdminLoginPage = () => {
           className="
             border-t
             border-slate-200
-            bg-slate-50
+            bg-[#FAFAF9]
             px-4
             py-4
             text-center

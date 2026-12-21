@@ -1,4 +1,5 @@
 import FormContainer from "@/components/FormContainer";
+import PageHeading from "@/components/PageHeading";
 import Pagination from "@/components/Pagination";
 import Table from "@/components/Table";
 import TableSearch from "@/components/TableSearch";
@@ -91,10 +92,10 @@ const SubjectListPage = async ({
   ]);
 
   return (
-    <div className="m-3 mt-0 flex-1 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:m-4 sm:mt-0">
+    <div className="mx-3 mt-0 flex-1 pb-5 sm:mx-5">
       {/* TOP */}
-      <div className="flex items-center justify-between">
-        <h1 className="hidden md:block text-lg font-semibold">All Subjects</h1>
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <PageHeading title="Subjects" description="Organize subjects and assigned teachers." />
         <div className="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto">
           <TableSearch />
           <div className="flex items-center gap-4 self-end">

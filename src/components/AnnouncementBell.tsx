@@ -27,7 +27,7 @@ const AnnouncementBell = async () => {
   return (
     <Link
       href="/list/announcements"
-      className="relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors duration-200 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200"
+      className="relative flex h-9 w-9 items-center justify-center rounded-md transition-colors duration-150 hover:bg-[#F7F6F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200"
       aria-label={
         unread > 0 ? `Announcements, ${unread} unread` : "Announcements"
       }

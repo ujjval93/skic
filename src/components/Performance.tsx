@@ -9,9 +9,9 @@ const data = [
 
 const Performance = () => {
   return (
-    <div className="relative h-80 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="relative h-80 rounded-md border border-[#E7E5E4] bg-white p-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-lg font-semibold text-slate-900">Performance</h1>
+        <h2 className="text-base font-semibold text-[#1C1917]">Performance</h2>
         <Image src="/moreDark.png" alt="" width={16} height={16} />
       </div>
       <ResponsiveContainer width="100%" height="100%">
