@@ -349,9 +349,12 @@ export const updateStudent = async (
   if (!parsed.success) return invalid;
   data = parsed.data;
   if (!data.id) return invalid;
-  if (!(await prisma.student.findUnique({ where: { id: data.id } }))) return invalid;
+  const current = await prisma.student.findUnique({
+    where: { id: data.id }, select: { rollNumber: true },
+  });
+  if (!current || (current.rollNumber && (data.username !== current.rollNumber || data.password))) return invalid;
   try {
-    if (!data.id.startsWith("register_")) await (await clerkClient()).users.updateUser(data.id, {
+    if (!current.rollNumber) await (await clerkClient()).users.updateUser(data.id, {
       username: data.username,
       ...(data.password !== "" && { password: data.password }),
       firstName: data.name,

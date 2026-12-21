@@ -146,6 +146,7 @@ const StudentListPage = async ({
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <PageHeading title="Students" description="Manage student profiles and class placements." />
         <div className="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto">
+          {role === "admin" && <Link className="whitespace-nowrap text-sm font-semibold text-blue-700" href="/admin/accounts">Student logins</Link>}
           {role === "admin" && <Link className="whitespace-nowrap text-sm font-semibold text-blue-700" href="/list/students/import">Import Excel</Link>}
           <TableSearch />
           <div className="flex items-center gap-4 self-end">

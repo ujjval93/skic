@@ -124,6 +124,7 @@ const StudentForm = ({
             <InputField
               label="Username"
               name="username"
+              inputProps={{ readOnly: !!data?.rollNumber }}
               defaultValue={data?.username}
               register={register}
               error={errors?.username}
@@ -138,7 +139,7 @@ const StudentForm = ({
               error={errors?.email}
             />
 
-            <InputField
+            {!data?.rollNumber && <InputField
               label="Password"
               name="password"
               type="password"
@@ -147,7 +148,7 @@ const StudentForm = ({
               }
               register={register}
               error={errors?.password}
-            />
+            />}
           </div>
         </section>
 

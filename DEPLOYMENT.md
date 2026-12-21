@@ -56,3 +56,13 @@ npm run register -- "$file" --save
 The check reads only the workbook. Preview checks the database without writing. Save creates missing grades and classes, with new class capacity set to the number imported. Review capacities before future enrolments. Existing roll or username matches are skipped. Reconcile older records without matching rolls or usernames manually first. Duplicate rolls within the file are excluded. Errors roll back the batch.
 
 Imported records use register IDs and the roll as username. Parent names are descriptive only. This does not create or link Clerk accounts. Keep student and parent access separate until identities have been verified.
+
+## Issue student logins
+
+The register import creates school records only. Open Students → Student logins as an admin to review them. Pending means a register ID. Linked means a Clerk-style ID is stored, not proof of successful sign-in.
+
+1. Replace any disclosed secrets. In the production Clerk instance, allow numeric usernames, require a password, make email and phone optional, and check the reset-password session task. Use restricted sign-up for the school. The backend issues accounts with a roll number and no contact information. Check any other required fields before starting.
+2. Confirm the intended database, production sign-in domain, admin role and session metadata. Back up the register. Use the same Clerk instance for the lifetime of these links. Live keys plus SKIC_STUDENT_ACCOUNTS=enabled enable issuance. Leave this setting unset in previews and development.
+3. Select two authorised students first. Confirm the roll numbers, issue accounts, and hand each student only their own credentials privately. Clear passwords before leaving the screen. Temporary passwords are displayed once and remain valid until changed or reset. Verify both students are prompted to change passwords and can see only their own records before continuing.
+4. Continue in groups of up to ten. A failure stops the batch. Check Clerk and the linked record before retrying. Earlier successful accounts remain linked. If a response was lost, reset only the affected linked student after verifying identity. Do not delete existing accounts to resolve a username collision.
+5. The reset button revokes sessions and replaces the password. If the reset fails partway through, inspect Clerk and retry before handing out credentials. Account creation and database linking are separate operations. If automatic cleanup fails, reconcile the Clerk external ID against the register ID before retrying.

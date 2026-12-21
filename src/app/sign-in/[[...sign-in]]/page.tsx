@@ -66,7 +66,7 @@ const LoginPage = () => {
 
       // 1. Authenticate with Clerk
       const { error } = await signIn.password({
-        identifier,
+        identifier: identifier.trim(),
         password,
       });
 
@@ -83,15 +83,20 @@ const LoginPage = () => {
       }
 
       // 2. Finalize authentication and get actual role
-      const captured: { role?: unknown } = {};
+      const captured: { role?: unknown; task?: string } = {};
 
       await signIn.finalize({
         navigate: async ({ session }) => {
+          captured.task = session?.currentTask?.key;
           captured.role =
             session?.user?.publicMetadata?.role;
         },
       });
 
+      if (captured.task === "reset-password") {
+        router.replace("/change-password");
+        return;
+      }
       const actualRole = captured.role;
 
       // 3. No role
@@ -246,7 +251,7 @@ const LoginPage = () => {
                 htmlFor="identifier"
                 className="mb-2 block text-sm font-medium text-slate-600"
               >
-                Username
+                {selectedRole === "student" ? "Roll number or username" : "Username"}
               </label>
 
               <input
@@ -257,7 +262,7 @@ const LoginPage = () => {
                 onChange={(e) =>
                   setIdentifier(e.target.value)
                 }
-                placeholder="Enter your username"
+                placeholder={selectedRole === "student" ? "Enter your roll number" : "Enter your username"}
                 autoComplete="username"
                 className="
                   w-full
