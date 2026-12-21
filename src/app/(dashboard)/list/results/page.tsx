@@ -204,7 +204,7 @@ const renderRow = (item: ResultList) => (
       className: assessment.lesson.class.name,
       startTime: isExam ? assessment.startTime : assessment.startDate,
     };
-  });
+  }).filter(row => row !== null);
 
   return (
     <div className="mx-3 mt-0 flex-1 pb-5 sm:mx-5">

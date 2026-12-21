@@ -22,7 +22,7 @@ const Navbar = async () => {
           className="flex items-center gap-2 lg:hidden"
         >
           <Image
-            src="/logo.png"
+            src="/school-logo.png"
             alt="Logo"
             width={28}
             height={28}

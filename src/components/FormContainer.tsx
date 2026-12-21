@@ -2,6 +2,15 @@ import prisma from "@/lib/prisma";
 import FormModal from "./FormModal";
 import { auth } from "@clerk/nextjs/server";
 
+export type RelatedData = {
+  teachers?: { id: string; name: string; surname: string }[];
+  grades?: { id: number; level: number }[];
+  subjects?: { id: number; name: string }[];
+  lessons?: { id: number; name: string }[];
+  classes?: { id: number; name: string; capacity: number; _count: { students: number } }[];
+  announcementClasses?: { id: number; name: string }[];
+};
+
 export type FormContainerProps = {
   table:
     | "teacher"
@@ -17,12 +26,12 @@ export type FormContainerProps = {
     | "event"
     | "announcement";
   type: "create" | "update" | "delete";
-  data?: any;
+  data?: object;
   id?: number | string;
 };
 
 const FormContainer = async ({ table, type, data, id }: FormContainerProps) => {
-  let relatedData = {};
+  let relatedData: RelatedData = {};
 
   const { userId, sessionClaims } = await auth();
   const role = (sessionClaims?.metadata as { role?: string })?.role;
@@ -83,7 +92,7 @@ const FormContainer = async ({ table, type, data, id }: FormContainerProps) => {
         const announcementClasses = await prisma.class.findMany({
           select: { id: true, name: true },
         });
-        relatedData = { classes: announcementClasses };
+        relatedData = { announcementClasses };
         break;
       }
 

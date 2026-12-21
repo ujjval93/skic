@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 
 const MobileSidebar = ({
@@ -42,8 +43,8 @@ const MobileSidebar = ({
           <aside className="absolute left-0 top-0 h-full w-70 max-w-[85%] overflow-y-auto border-r border-[#E7E5E4] bg-white p-4 shadow-lg">
             <div className="mb-6 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <img
-                  src="/logo.png"
+                <Image width={32} height={32}
+                  src="/school-logo.png"
                   alt="Logo"
                   className="h-8 w-8 object-contain"
                 />

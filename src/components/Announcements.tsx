@@ -1,3 +1,4 @@
+import { announcementWhere } from "@/lib/announcementFilter";
 import prisma from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
 
@@ -5,30 +6,17 @@ const Announcements = async () => {
   const { userId, sessionClaims } = await auth();
   const role = (sessionClaims?.metadata as { role?: string })?.role;
 
-  const roleConditions = {
-    teacher: { lessons: { some: { teacherId: userId! } } },
-    student: { students: { some: { id: userId! } } },
-    parent: { students: { some: { parentId: userId! } } },
-  };
-
   const data = await prisma.announcement.findMany({
     take: 3,
     orderBy: { date: "desc" },
-    where: {
-      ...(role !== "admin" && {
-        OR: [
-          { classId: null },
-          { class: roleConditions[role as keyof typeof roleConditions] || {} },
-        ],
-      }),
-    },
+    where: announcementWhere(role, userId ?? ""),
   });
 
   return (
     <div className="rounded-md border border-[#E7E5E4] bg-white p-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-semibold text-[#1C1917]">Announcements</h2>
-        <span className="text-xs text-slate-500">View All</span>
+        <h1 className="text-lg font-semibold text-slate-900">Announcements</h1>
+        <a href="/list/announcements" className="text-xs text-blue-700">View All</a>
       </div>
       <div className="flex flex-col gap-4 mt-4">
         {!data.length && (

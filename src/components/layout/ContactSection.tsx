@@ -1,11 +1,10 @@
-import Link from "next/link";
 import Image from "next/image";
 
 const ContactSection = () => {
   return (
     <section id="contact" className="relative overflow-hidden py-16 md:py-20">
       <div className="absolute inset-0">
-        <img
+        <Image fill sizes="100vw"
           src="/school-img03.jpeg"
           alt=""
           className="h-full w-full object-cover"
@@ -187,139 +186,19 @@ const ContactSection = () => {
               <h3 className="text-2xl font-bold text-blue-700">Get In Touch</h3>
 
               <p className="mt-2 text-sm text-gray-500">
-                Drop us your details and we&apos;ll get back to you soon.
+                Contact the school office for admission dates, available classes and the documents required.
               </p>
             </div>
-
-            <form className="space-y-5">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label className="mb-2 block text-xs font-medium text-gray-600">
-                    Student&apos;s Name
-                  </label>
-
-                  <input
-                    type="text"
-                    placeholder="Enter student's name"
-                    className="h-11 w-full rounded-md border border-gray-200 px-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-xs font-medium text-gray-600">
-                    Date of Birth
-                  </label>
-
-                  <input
-                    type="date"
-                    className="h-11 w-full rounded-md border border-gray-200 px-3 text-sm text-gray-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-xs font-medium text-gray-600">
-                    Gender
-                  </label>
-
-                  <select className="h-11 w-full rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-600 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-                    <option value="">Select</option>
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-xs font-medium text-gray-600">
-                    Class Applying For
-                  </label>
-
-                  <select className="h-11 w-full rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-600 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-                    <option value="">Select</option>
-                    <option value="lkg">LKG</option>
-                    <option value="ukg">UKG</option>
-                    <option value="1">Class 1</option>
-                    <option value="2">Class 2</option>
-                    <option value="3">Class 3</option>
-                    <option value="4">Class 4</option>
-                    <option value="5">Class 5</option>
-                    <option value="6">Class 6</option>
-                    <option value="7">Class 7</option>
-                    <option value="8">Class 8</option>
-                    <option value="9">Class 9</option>
-                    <option value="10">Class 10</option>
-                    <option value="11">Class 11</option>
-                    <option value="12">Class 12</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-xs font-medium text-gray-600">
-                    Medium
-                  </label>
-
-                  <select className="h-11 w-full rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-600 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-                    <option value="">Select Medium</option>
-                    <option value="hindi">Hindi</option>
-                    <option value="english">English</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-xs font-medium text-gray-600">
-                    Parent&apos;s Name
-                  </label>
-
-                  <input
-                    type="text"
-                    placeholder="Enter parent's name"
-                    className="h-11 w-full rounded-md border border-gray-200 px-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-xs font-medium text-gray-600">
-                    Phone Number
-                  </label>
-
-                  <input
-                    type="tel"
-                    placeholder="+91"
-                    className="h-11 w-full rounded-md border border-gray-200 px-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-xs font-medium text-gray-600">
-                    WhatsApp Number
-                  </label>
-
-                  <input
-                    type="tel"
-                    placeholder="+91"
-                    className="h-11 w-full rounded-md border border-gray-200 px-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-xs font-medium text-gray-600">
-                    Email
-                  </label>
-
-                  <input
-                    type="email"
-                    placeholder="Enter your email"
-                    className="h-11 w-full rounded-md border border-gray-200 px-3 text-sm text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="w-full rounded-md bg-yellow-400 px-6 py-3 text-sm font-semibold text-blue-900 transition hover:bg-yellow-300"
-              >
-                Submit Enquiry
-              </button>
-            </form>
+            <div className="flex flex-col gap-4">
+              <a className="rounded-lg bg-blue-700 p-4 text-center font-semibold text-white" href="tel:+919621379990">
+                Call admissions · +91 96213 79990
+              </a>
+              <a className="rounded-lg border border-blue-700 p-4 text-center font-semibold text-blue-700"
+                href="mailto:admissions@shrikrishnacollege.edu?subject=Admissions%20enquiry">
+                Email admissions
+              </a>
+              <a className="text-center text-blue-700 underline" href="#location">Find the school office</a>
+            </div>
           </div>
         </div>
       </div>

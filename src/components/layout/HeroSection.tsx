@@ -15,13 +15,7 @@ const images = [
   "/school-img03.jpeg",
 ];
 
-const HeroSection = ({
-  studentCount,
-  teacherCount,
-}: {
-  studentCount: number;
-  teacherCount: number;
-}) => {
+const HeroSection = () => {
   const [currentImage, setCurrentImage] = useState(0);
 
   useEffect(() => {

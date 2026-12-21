@@ -13,7 +13,7 @@ export default function DashboardLayout({
       <aside className="hidden h-screen w-64 shrink-0 overflow-y-auto border-r border-[#E7E5E4] bg-white p-4 lg:block xl:w-72">
         <Link href="/" className="flex items-center gap-2 px-2">
           <Image
-            src="/logo.png"
+            src="/school-logo.png"
             alt="Shri Krishna Inter College"
             width={36}
             height={36}

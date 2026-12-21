@@ -14,8 +14,6 @@ const StudentPage = async () => {
     },
   });
 
-  // Temporary: compare this ID with the Student table in Prisma Studio
-  console.log("Clerk userId:", userId, "| classes found:", classItem.length);
 
   return (
     <div className="space-y-5 p-4 sm:p-5">

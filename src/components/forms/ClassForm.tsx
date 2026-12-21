@@ -1,21 +1,21 @@
 "use client";
 
+import type { Class } from "@prisma/client";
+import type { RelatedData } from "../FormContainer";
+import type { Resolver } from "react-hook-form";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import InputField from "../InputField";
 import {
   classSchema,
   ClassSchema,
-  subjectSchema,
-  SubjectSchema,
 } from "@/lib/formValidationSchemas";
 import {
   createClass,
-  createSubject,
   updateClass,
-  updateSubject,
 } from "@/lib/actions";
-import { useFormState } from "react-dom";
+import { useActionState, startTransition } from "react";
 import { Dispatch, SetStateAction, useEffect } from "react";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
@@ -27,21 +27,20 @@ const ClassForm = ({
   relatedData,
 }: {
   type: "create" | "update";
-  data?: any;
+  data?: Partial<Class>;
   setOpen: Dispatch<SetStateAction<boolean>>;
-  relatedData?: any;
+  relatedData?: RelatedData;
 }) => {
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<ClassSchema>({
-    resolver: zodResolver(classSchema) as any,
+    resolver: zodResolver(classSchema) as Resolver<ClassSchema>,
   });
 
-  // AFTER REACT 19 IT'LL BE USEACTIONSTATE
 
-  const [state, formAction] = useFormState(
+  const [state, formAction] = useActionState(
     type === "create" ? createClass : updateClass,
     {
       success: false,
@@ -50,8 +49,7 @@ const ClassForm = ({
   );
 
   const onSubmit = handleSubmit((data) => {
-    console.log(data);
-    formAction(data);
+    startTransition(() => formAction(data));
   });
 
   const router = useRouter();
@@ -64,7 +62,7 @@ const ClassForm = ({
     }
   }, [state, router, type, setOpen]);
 
-  const { teachers, grades } = relatedData;
+  const { teachers = [], grades = [] } = relatedData ?? {};
 
   return (
     <form className="flex flex-col gap-8" onSubmit={onSubmit}>
@@ -102,14 +100,13 @@ const ClassForm = ({
           <select
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             {...register("supervisorId")}
-            defaultValue={data?.teachers}
+            defaultValue={data?.supervisorId ?? ""}
           >
             {teachers.map(
               (teacher: { id: string; name: string; surname: string }) => (
                 <option
                   value={teacher.id}
                   key={teacher.id}
-                  selected={data && teacher.id === data.supervisorId}
                 >
                   {teacher.name + " " + teacher.surname}
                 </option>
@@ -133,7 +130,6 @@ const ClassForm = ({
               <option
                 value={grade.id}
                 key={grade.id}
-                selected={data && grade.id === data.gradeId}
               >
                 {grade.level}
               </option>

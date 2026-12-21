@@ -5,9 +5,9 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-type Role = "student" | "teacher";
+type Role = "student" | "teacher" | "parent";
 
-const ROLES: Role[] = ["student", "teacher"];
+const ROLES: Role[] = ["student", "teacher", "parent"];
 
 const label = (r: string) =>
   r.charAt(0).toUpperCase() + r.slice(1);
@@ -43,6 +43,8 @@ const LoginPage = () => {
       router.replace("/student");
     } else if (actualRole === "teacher") {
       router.replace("/teacher");
+    } else if (actualRole === "parent") {
+      router.replace("/parent");
     }
   }, [userLoaded, isSignedIn, user, router]);
 
@@ -109,7 +111,7 @@ const LoginPage = () => {
 
         if (
           actualRole === "student" ||
-          actualRole === "teacher"
+          actualRole === "teacher" || actualRole === "parent"
         ) {
           setRoleError(
             `This account is registered as ${label(
@@ -196,7 +198,7 @@ const LoginPage = () => {
                 Login as
               </label>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-3">
 
                 {ROLES.map((role) => (
                   <button

@@ -13,7 +13,7 @@ const AdmissionSection = () => {
           </span>
 
           <h2 className="mt-2 text-3xl font-bold md:text-4xl">
-            Admissions Are Open
+            Admissions
           </h2>
 
           <p className="mt-3 max-w-xl text-sm leading-6 text-blue-100 md:text-base">
@@ -23,10 +23,10 @@ const AdmissionSection = () => {
         </div>
 
         <Link
-          href="/sign-in"
+          href="#contact"
           className="whitespace-nowrap rounded-md bg-yellow-400 px-6 py-3 font-semibold text-blue-700 transition hover:bg-yellow-300"
         >
-          Apply Now
+          Contact admissions
         </Link>
       </div>
     </section>

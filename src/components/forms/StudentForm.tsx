@@ -1,5 +1,9 @@
 "use client";
 
+import type { Student } from "@prisma/client";
+import type { RelatedData } from "../FormContainer";
+import type { Resolver } from "react-hook-form";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import InputField from "../InputField";
@@ -31,16 +35,16 @@ const StudentForm = ({
   relatedData,
 }: {
   type: "create" | "update";
-  data?: any;
+  data?: Partial<Student>;
   setOpen: Dispatch<SetStateAction<boolean>>;
-  relatedData?: any;
+  relatedData?: RelatedData;
 }) => {
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<StudentSchema>({
-    resolver: zodResolver(studentSchema) as any,
+    resolver: zodResolver(studentSchema) as Resolver<StudentSchema>,
   });
 
   // Store uploaded image URL
@@ -139,7 +143,7 @@ const StudentForm = ({
               name="password"
               type="password"
               defaultValue={
-                type === "create" ? "" : data?.password
+                ""
               }
               register={register}
               error={errors?.password}
@@ -457,7 +461,7 @@ const StudentForm = ({
         {state.error && (
           <div className="mt-5 rounded-lg border border-red-200 bg-red-50 p-3">
             <p className="text-sm text-red-600">
-              {(state as any).message ||
+              {("message" in state && state.message) ||
                 "Something went wrong!"}
             </p>
           </div>

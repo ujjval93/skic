@@ -20,22 +20,14 @@ import {
   useActionState,
 } from "react";
 import { toast } from "react-toastify";
-import { FormContainerProps } from "./FormContainer";
+import type { FormContainerProps, RelatedData } from "./FormContainer";
 
-const deleteActionMap = {
+const deleteActionMap: Partial<Record<FormContainerProps["table"], typeof deleteSubject>> = {
   subject: deleteSubject,
   class: deleteClass,
   teacher: deleteTeacher,
   student: deleteStudent,
   exam: deleteExam,
-
-  // TODO: OTHER DELETE ACTIONS
-  parent: deleteSubject,
-  lesson: deleteSubject,
-  assignment: deleteSubject,
-  result: deleteSubject,
-  attendance: deleteSubject,
-  event: deleteSubject,
 
   // Announcement
   announcement: deleteAnnouncement,
@@ -75,8 +67,8 @@ const forms: {
   [key: string]: (
     setOpen: Dispatch<SetStateAction<boolean>>,
     type: "create" | "update",
-    data?: any,
-    relatedData?: any
+    data?: object,
+    relatedData?: RelatedData
   ) => React.JSX.Element;
 } = {
   subject: (setOpen, type, data, relatedData) => (
@@ -135,26 +127,13 @@ const forms: {
   ),
 };
 
-const FormModal = ({
-  table,
-  type,
-  data,
-  id,
-  relatedData,
-}: FormContainerProps & { relatedData?: any }) => {
-  const size = "h-8 w-8";
-
-  const bgColor =
-    type === "create"
-      ? "bg-[#1D4ED8] text-white hover:bg-[#1E3A8A]"
-      : type === "update"
-      ? "border border-[#E7E5E4] bg-white text-[#57534E] hover:bg-[#FAFAF9]"
-      : "bg-red-50 text-red-700 hover:bg-red-100";
-
-  const [open, setOpen] = useState(false);
-
-  const Form = () => {
-    const [state, formAction] = useActionState(deleteActionMap[table], {
+function ModalContent({ table, type, data, id, relatedData, setOpen, deleteAction }:
+  FormContainerProps & {
+    relatedData?: RelatedData;
+    setOpen: Dispatch<SetStateAction<boolean>>;
+    deleteAction: typeof deleteSubject;
+  }) {
+    const [state, formAction] = useActionState(deleteAction, {
       success: false,
       error: false,
     });
@@ -162,16 +141,17 @@ const FormModal = ({
     const router = useRouter();
 
     useEffect(() => {
+      if (state.error) toast.error("Could not delete this record.");
       if (state.success) {
         toast(`${table} has been deleted!`);
         setOpen(false);
         router.refresh();
       }
-    }, [state, router]);
+    }, [state, router, table, setOpen]);
 
     return type === "delete" && id ? (
       <form action={formAction} className="p-4 flex flex-col gap-4">
-        <input type="text | number" name="id" value={id} hidden />
+        <input type="hidden" name="id" value={id} hidden />
 
         <span className="text-center font-medium">
           All data will be lost. Are you sure you want to delete this {table}?
@@ -192,7 +172,28 @@ const FormModal = ({
     ) : (
       "Form not found!"
     );
-  };
+}
+
+const FormModal = ({
+  table,
+  type,
+  data,
+  id,
+  relatedData,
+}: FormContainerProps & { relatedData?: RelatedData }) => {
+  const size = "h-8 w-8";
+
+  const bgColor =
+    type === "create"
+      ? "bg-blue-600 text-white hover:bg-blue-700"
+      : type === "update"
+      ? "bg-blue-50 text-blue-700 hover:bg-blue-100"
+      : "bg-red-50 text-red-700 hover:bg-red-100";
+
+  const [open, setOpen] = useState(false);
+
+  const deleteAction = deleteActionMap[table];
+  if (!deleteAction) return null;
 
   return (
     <>
@@ -260,7 +261,8 @@ const FormModal = ({
             </button>
 
             <div className="p-4 sm:p-6 lg:p-7">
-              <Form />
+              <ModalContent table={table} type={type} id={id} data={data}
+                relatedData={relatedData} setOpen={setOpen} deleteAction={deleteAction} />
             </div>
           </div>
         </div>

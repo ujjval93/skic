@@ -8,16 +8,18 @@ import ContactSection from "@/components/layout/ContactSection";
 import MapSection from "@/components/layout/MapSection";
 import PublicFooter from "@/components/layout/PublicFooter";
 import AboutSection from "@/components/about/AboutSection";
-import ResultSection from "@/components/layout/ResultSection";
 import AffiliationSection from "@/components/layout/AffiliationSection";
 import WhyChooseSection from "@/components/layout/WhyChooseSection";
 import SchoolStatsSection from "@/components/layout/SchoolStatsSection";
+
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const [studentCount, teacherCount, announcements] = await Promise.all([
     prisma.student.count(),
     prisma.teacher.count(),
     prisma.announcement.findMany({
+      where: { classId: null, date: { lte: new Date() } },
       take: 3,
       orderBy: {
         date: "desc",
@@ -29,7 +31,7 @@ export default async function HomePage() {
     <main className="w-full">
       <PublicNavbar />
 
-      <HeroSection studentCount={studentCount} teacherCount={teacherCount} />
+      <HeroSection />
 
       <AffiliationSection />
 
@@ -50,7 +52,7 @@ export default async function HomePage() {
 
       <ContactSection />
 
-      <ResultSection />
+      <div className="bg-blue-950 p-8 text-center text-white"><a className="font-semibold underline" href="/list/results">View your results in the school portal</a></div>
 
       <MapSection />
 

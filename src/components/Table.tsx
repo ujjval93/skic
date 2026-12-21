@@ -1,11 +1,11 @@
-const Table = ({
+const Table = <T,>({
   columns,
   renderRow,
   data,
 }: {
   columns: { header: string; accessor: string; className?: string }[];
-  renderRow: (item: any) => React.ReactNode;
-  data: any[];
+  renderRow: (item: T) => React.ReactNode;
+  data: T[];
 }) => {
   return (
     <div className="mt-5 overflow-x-auto rounded-md border border-[#E7E5E4] bg-white">

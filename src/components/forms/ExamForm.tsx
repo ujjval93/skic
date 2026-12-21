@@ -1,53 +1,52 @@
 "use client";
 
+import type { Exam } from "@prisma/client";
+import type { RelatedData } from "../FormContainer";
+import type { Resolver } from "react-hook-form";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import InputField from "../InputField";
-
 import {
-  announcementSchema,
-  AnnouncementSchema,
+  examSchema,
+  ExamSchema,
 } from "@/lib/formValidationSchemas";
-
 import {
-  createAnnouncement,
-  updateAnnouncement,
+  createExam,
+  updateExam,
 } from "@/lib/actions";
-
-import { useFormState } from "react-dom";
-import {
-  Dispatch,
-  SetStateAction,
-  useEffect,
-} from "react";
-
+import { useActionState, startTransition } from "react";
+import { Dispatch, SetStateAction, useEffect } from "react";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 
-const AnnouncementForm = ({
+function localTime(date?: Date) {
+  if (!date) return "";
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+const ExamForm = ({
   type,
   data,
   setOpen,
   relatedData,
 }: {
   type: "create" | "update";
-  data?: any;
+  data?: Partial<Exam>;
   setOpen: Dispatch<SetStateAction<boolean>>;
-  relatedData?: any;
+  relatedData?: RelatedData;
 }) => {
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<AnnouncementSchema>({
-    resolver: zodResolver(announcementSchema) as any,
+  } = useForm<ExamSchema>({
+    resolver: zodResolver(examSchema) as Resolver<ExamSchema>,
   });
 
-  // AFTER REACT 19 IT'LL BE USEACTIONSTATE
-  const [state, formAction] = useFormState(
-    type === "create"
-      ? createAnnouncement
-      : updateAnnouncement,
+
+  const [state, formAction] = useActionState(
+    type === "create" ? createExam : updateExam,
     {
       success: false,
       error: false,
@@ -55,155 +54,51 @@ const AnnouncementForm = ({
   );
 
   const onSubmit = handleSubmit((data) => {
-    console.log(data);
-
-    formAction({
-      ...data,
-      classId: data.classId
-        ? Number(data.classId)
-        : null,
-    });
+    startTransition(() => formAction(data));
   });
 
   const router = useRouter();
 
   useEffect(() => {
     if (state.success) {
-      toast(
-        `Announcement has been ${
-          type === "create" ? "created" : "updated"
-        }!`
-      );
-
+      toast(`Exam has been ${type === "create" ? "created" : "updated"}!`);
       setOpen(false);
       router.refresh();
     }
   }, [state, router, type, setOpen]);
 
-  const { classes } = relatedData;
+  const lessons = relatedData?.lessons ?? [];
 
   return (
-    <form
-      className="flex flex-col gap-8"
-      onSubmit={onSubmit}
-    >
+    <form className="flex flex-col gap-8" onSubmit={onSubmit}>
       <h1 className="text-xl font-semibold">
-        {type === "create"
-          ? "Create a new announcement"
-          : "Update the announcement"}
+        {type === "create" ? "Create a new exam" : "Update the exam"}
       </h1>
 
-      {/* Form Fields */}
-      <div className="flex flex-wrap justify-between gap-4">
-
-        {/* Title */}
+      <div className="flex justify-between flex-wrap gap-4">
         <InputField
-          label="Announcement title"
+          label="Exam title"
           name="title"
           defaultValue={data?.title}
           register={register}
           error={errors?.title}
         />
-
-        {/* Date */}
         <InputField
-          label="Announcement date"
-          name="date"
-          defaultValue={data?.date}
+          label="Start Date"
+          name="startTime"
+          defaultValue={localTime(data?.startTime)}
           register={register}
-          error={errors?.date}
+          error={errors?.startTime}
           type="datetime-local"
         />
-
-        {/* Description */}
-        <div className="flex w-full flex-col gap-2">
-          <label className="text-sm font-medium text-slate-600">
-            Description
-          </label>
-
-          <textarea
-            {...register("description")}
-            defaultValue={data?.description}
-            rows={5}
-            placeholder="Write announcement details..."
-            className="
-              w-full
-              rounded-lg
-              border
-              border-slate-300
-              bg-white
-              px-3
-              py-2.5
-              text-sm
-              text-slate-700
-              outline-none
-              transition-colors
-              focus:border-blue-500
-              focus:ring-2
-              focus:ring-blue-100
-            "
-          />
-
-          {errors.description?.message && (
-            <p className="text-sm text-red-600">
-              {errors.description.message.toString()}
-            </p>
-          )}
-        </div>
-
-        {/* Target Class */}
-        <div className="flex w-full flex-col gap-2 md:w-[48%]">
-          <label className="text-sm font-medium text-slate-600">
-            Target Class
-          </label>
-
-          <select
-            {...register("classId")}
-            defaultValue={data?.classId ?? ""}
-            className="
-              w-full
-              rounded-lg
-              border
-              border-slate-300
-              bg-white
-              px-3
-              py-2.5
-              text-sm
-              text-slate-700
-              outline-none
-              transition-colors
-              focus:border-blue-500
-              focus:ring-2
-              focus:ring-blue-100
-            "
-          >
-            <option value="">
-              All Classes / School-wide
-            </option>
-
-            {classes?.map(
-              (item: {
-                id: number;
-                name: string;
-              }) => (
-                <option
-                  value={item.id}
-                  key={item.id}
-                >
-                  {item.name}
-                </option>
-              )
-            )}
-          </select>
-
-          {errors.classId?.message && (
-            <p className="text-sm text-red-600">
-              {errors.classId.message.toString()}
-            </p>
-          )}
-        </div>
-
-        {/* Hidden ID for update */}
+        <InputField
+          label="End Date"
+          name="endTime"
+          defaultValue={localTime(data?.endTime)}
+          register={register}
+          error={errors?.endTime}
+          type="datetime-local"
+        />
         {data && (
           <InputField
             label="Id"
@@ -214,24 +109,34 @@ const AnnouncementForm = ({
             hidden
           />
         )}
+        <div className="flex flex-col gap-2 w-full md:w-1/4">
+          <label className="text-xs text-gray-500">Lesson</label>
+          <select
+            className="ring-[1.5px] ring-gray-300 p-2 rounded-md text-sm w-full"
+            {...register("lessonId")}
+            defaultValue={data?.lessonId}
+          >
+            {lessons.map((lesson: { id: number; name: string }) => (
+              <option value={lesson.id} key={lesson.id}>
+                {lesson.name}
+              </option>
+            ))}
+          </select>
+          {errors.lessonId?.message && (
+            <p className="text-xs text-red-400">
+              {errors.lessonId.message.toString()}
+            </p>
+          )}
+        </div>
       </div>
-
-      {/* Server Error */}
       {state.error && (
-        <span className="text-sm text-red-600">
-          Something went wrong!
-        </span>
+        <span className="text-red-500">Something went wrong!</span>
       )}
-
-      {/* Submit */}
-      <button
-        type="submit"
-        className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200"
-      >
+      <button className="bg-blue-400 text-white p-2 rounded-md">
         {type === "create" ? "Create" : "Update"}
       </button>
     </form>
   );
 };
 
-export default AnnouncementForm;
+export default ExamForm;

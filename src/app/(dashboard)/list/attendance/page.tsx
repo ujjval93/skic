@@ -5,7 +5,7 @@ import TableSearch from "@/components/TableSearch";
 import prisma from "@/lib/prisma";
 import { markableClassesWhere } from "@/lib/classAccess";
 import { ITEM_PER_PAGE } from "@/lib/settings";
-import { todayIST } from "@/lib/today";
+import { todayIST, validSchoolDate } from "@/lib/today";
 import { auth } from "@clerk/nextjs/server";
 import type { Prisma } from "@prisma/client";
 import Link from "next/link";
@@ -36,8 +36,7 @@ const AttendanceListPage = async ({
   const today = todayIST();
   const staff = role === "admin" || role === "teacher";
 
-  const date =
-    sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : undefined;
+  const date = validSchoolDate(sp.date) ? sp.date : undefined;
   const parsedClass = sp.classId ? parseInt(sp.classId) : NaN;
   const classId = staff && !Number.isNaN(parsedClass) ? parsedClass : undefined;
   const search = sp.search?.trim();

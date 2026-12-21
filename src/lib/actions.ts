@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import * as schemas from "./formValidationSchemas";
 import {
   AnnouncementSchema,
   ClassSchema,
@@ -10,14 +10,27 @@ import {
   TeacherSchema,
 } from "./formValidationSchemas";
 import prisma from "./prisma";
-import { clerkClient } from "@clerk/nextjs/server";
+import { auth, clerkClient } from "@clerk/nextjs/server";
 
 type CurrentState = { success: boolean; error: boolean; message?: string };
+
+const denied = { success: false, error: true, message: "Permission denied." };
+const invalid = { success: false, error: true, message: "Check the form fields." };
+
+async function actor() {
+  const { userId, sessionClaims } = await auth();
+  const role = (sessionClaims?.metadata as { role?: string })?.role;
+  return { userId, role: userId ? role : undefined };
+}
 
 export const createSubject = async (
   currentState: CurrentState,
   data: SubjectSchema
 ) => {
+  if ((await actor()).role !== "admin") return denied;
+  const parsed = schemas.subjectSchema.safeParse(data);
+  if (!parsed.success) return invalid;
+  data = parsed.data;
   try {
     await prisma.subject.create({
       data: {
@@ -28,10 +41,8 @@ export const createSubject = async (
       },
     });
 
-    // revalidatePath("/list/subjects");
     return { success: true, error: false };
-  } catch (err) {
-    console.log(err);
+  } catch {
     return { success: false, error: true };
   }
 };
@@ -40,6 +51,11 @@ export const updateSubject = async (
   currentState: CurrentState,
   data: SubjectSchema
 ) => {
+  if ((await actor()).role !== "admin") return denied;
+  const parsed = schemas.subjectSchema.safeParse(data);
+  if (!parsed.success) return invalid;
+  data = parsed.data;
+  if (!data.id) return invalid;
   try {
     await prisma.subject.update({
       where: {
@@ -53,10 +69,8 @@ export const updateSubject = async (
       },
     });
 
-    // revalidatePath("/list/subjects");
     return { success: true, error: false };
-  } catch (err) {
-    console.log(err);
+  } catch {
     return { success: false, error: true };
   }
 };
@@ -65,7 +79,10 @@ export const deleteSubject = async (
   currentState: CurrentState,
   data: FormData
 ) => {
-  const id = data.get("id") as string;
+  if ((await actor()).role !== "admin") return denied;
+  const id = data.get("id");
+  if (typeof id !== "string" || !id) return invalid;
+  if (!/^[1-9]\d*$/.test(id)) return invalid;
   try {
     await prisma.subject.delete({
       where: {
@@ -73,10 +90,8 @@ export const deleteSubject = async (
       },
     });
 
-    // revalidatePath("/list/subjects");
     return { success: true, error: false };
-  } catch (err) {
-    console.log(err);
+  } catch {
     return { success: false, error: true };
   }
 };
@@ -85,15 +100,17 @@ export const createClass = async (
   currentState: CurrentState,
   data: ClassSchema
 ) => {
+  if ((await actor()).role !== "admin") return denied;
+  const parsed = schemas.classSchema.safeParse(data);
+  if (!parsed.success) return invalid;
+  data = parsed.data;
   try {
     await prisma.class.create({
       data,
     });
 
-    // revalidatePath("/list/class");
     return { success: true, error: false };
-  } catch (err) {
-    console.log(err);
+  } catch {
     return { success: false, error: true };
   }
 };
@@ -102,6 +119,11 @@ export const updateClass = async (
   currentState: CurrentState,
   data: ClassSchema
 ) => {
+  if ((await actor()).role !== "admin") return denied;
+  const parsed = schemas.classSchema.safeParse(data);
+  if (!parsed.success) return invalid;
+  data = parsed.data;
+  if (!data.id) return invalid;
   try {
     await prisma.class.update({
       where: {
@@ -110,10 +132,8 @@ export const updateClass = async (
       data,
     });
 
-    // revalidatePath("/list/class");
     return { success: true, error: false };
-  } catch (err) {
-    console.log(err);
+  } catch {
     return { success: false, error: true };
   }
 };
@@ -122,7 +142,10 @@ export const deleteClass = async (
   currentState: CurrentState,
   data: FormData
 ) => {
-  const id = data.get("id") as string;
+  if ((await actor()).role !== "admin") return denied;
+  const id = data.get("id");
+  if (typeof id !== "string" || !id) return invalid;
+  if (!/^[1-9]\d*$/.test(id)) return invalid;
   try {
     await prisma.class.delete({
       where: {
@@ -130,10 +153,8 @@ export const deleteClass = async (
       },
     });
 
-    // revalidatePath("/list/class");
     return { success: true, error: false };
-  } catch (err) {
-    console.log(err);
+  } catch {
     return { success: false, error: true };
   }
 };
@@ -142,6 +163,11 @@ export const createTeacher = async (
   currentState: CurrentState,
   data: TeacherSchema
 ) => {
+  if ((await actor()).role !== "admin") return denied;
+  const parsed = schemas.teacherSchema.safeParse(data);
+  if (!parsed.success) return invalid;
+  data = parsed.data;
+  if (!data.password) return invalid;
   try {
     const client = await clerkClient();
     const user = await client.users.createUser({
@@ -153,36 +179,35 @@ export const createTeacher = async (
       publicMetadata: { role: "teacher" },
     });
 
-    await prisma.teacher.create({
-      data: {
-        id: user.id,
-        username: data.username,
-        name: data.name,
-        surname: data.surname,
-        email: data.email || null,
-        phone: data.phone || null,
-        address: data.address,
-        img: data.img || null,
-        bloodType: data.bloodType,
-        sex: data.sex,
-        birthday: data.birthday,
-        subjects: {
-          connect: data.subjects?.map((subjectId: string) => ({
-            id: parseInt(subjectId),
-          })),
+    try {
+      await prisma.teacher.create({
+        data: {
+          id: user.id,
+          username: data.username,
+          name: data.name,
+          surname: data.surname,
+          email: data.email || null,
+          phone: data.phone || null,
+          address: data.address,
+          img: data.img || null,
+          bloodType: data.bloodType,
+          sex: data.sex,
+          birthday: data.birthday,
+          subjects: {
+            connect: data.subjects?.map((subjectId: string) => ({
+              id: parseInt(subjectId),
+            })),
+          },
         },
-      },
-    });
+      });
+    } catch (error) {
+      await client.users.deleteUser(user.id);
+      throw error;
+    }
 
-    // revalidatePath("/list/teachers");
     return { success: true, error: false };
-  } catch (err: any) {
-    console.log(err);
-    const message =
-      err?.errors?.[0]?.longMessage ||
-      err?.errors?.[0]?.message ||
-      "Something went wrong!";
-    return { success: false, error: true, message };
+  } catch {
+    return { success: false, error: true, message: "Unable to save. Check account and school details." };
   }
 };
 
@@ -190,12 +215,15 @@ export const updateTeacher = async (
   currentState: CurrentState,
   data: TeacherSchema
 ) => {
-  if (!data.id) {
-    return { success: false, error: true };
-  }
+  if ((await actor()).role !== "admin") return denied;
+  const parsed = schemas.teacherSchema.safeParse(data);
+  if (!parsed.success) return invalid;
+  data = parsed.data;
+  if (!data.id) return invalid;
+  if (!(await prisma.teacher.findUnique({ where: { id: data.id } }))) return invalid;
   try {
     const client = await clerkClient();
-    const user = await client.users.updateUser(data.id, {
+    await client.users.updateUser(data.id, {
       username: data.username,
       ...(data.password !== "" && { password: data.password }),
       firstName: data.name,
@@ -207,7 +235,6 @@ export const updateTeacher = async (
         id: data.id,
       },
       data: {
-        ...(data.password !== "" && { password: data.password }),
         username: data.username,
         name: data.name,
         surname: data.surname,
@@ -225,57 +252,51 @@ export const updateTeacher = async (
         },
       },
     });
-    // revalidatePath("/list/teachers");
     return { success: true, error: false };
-  } catch (err: any) {
-    console.log(err);
-    const message =
-      err?.errors?.[0]?.longMessage ||
-      err?.errors?.[0]?.message ||
-      "Something went wrong!";
-    return { success: false, error: true, message };
+  } catch {
+    return { success: false, error: true, message: "Unable to save. Check account and school details." };
   }
 };
-
-
 
 export const deleteTeacher = async (
   currentState: CurrentState,
   data: FormData
 ) => {
-  const id = data.get("id") as string;
+  if ((await actor()).role !== "admin") return denied;
+  const id = data.get("id");
+  if (typeof id !== "string" || !id) return invalid;
+  if (!(await prisma.teacher.findUnique({ where: { id: id } }))) return invalid;
   try {
     const client = await clerkClient();
-    await client.users.deleteUser(id);
+    // Check foreign keys before touching Clerk. Roll back the database
+    // deletion if the identity provider rejects the request.
+    await prisma.$transaction(async tx => {
+      await tx.teacher.delete({ where: { id } });
+      await client.users.deleteUser(id);
+    }, { timeout: 15000 });
 
-    await prisma.teacher.delete({
-      where: {
-        id: id,
-      },
-    });
-
-    // revalidatePath("/list/teachers");
     return { success: true, error: false };
-  } catch (err) {
-    console.log(err);
+  } catch {
     return { success: false, error: true };
   }
 };
-
-
 
 export const createStudent = async (
   currentState: CurrentState,
   data: StudentSchema
 ) => {
-  console.log(data);
+  if ((await actor()).role !== "admin") return denied;
+  const parsed = schemas.studentSchema.safeParse(data);
+  if (!parsed.success) return invalid;
+  data = parsed.data;
+  if (!data.password) return invalid;
   try {
     const classItem = await prisma.class.findUnique({
       where: { id: data.classId },
       include: { _count: { select: { students: true } } },
     });
 
-    if (classItem && classItem.capacity === classItem._count.students) {
+    if (!classItem || classItem.capacity <= classItem._count.students) {
       return { success: false, error: true, message: "Class is full." };
     }
 
@@ -289,49 +310,49 @@ export const createStudent = async (
       publicMetadata: { role: "student" },
     });
 
-    await prisma.student.create({
-      data: {
-        id: user.id,
-        username: data.username,
-        name: data.name,
-        surname: data.surname,
-        email: data.email || null,
-        phone: data.phone || null,
-        address: data.address,
-        img: data.img || null,
-        bloodType: data.bloodType,
-        sex: data.sex,
-        birthday: data.birthday,
-        gradeId: data.gradeId,
-        classId: data.classId,
-        parentId: data.parentId,
-      },
-    });
+    try {
+      await prisma.student.create({
+        data: {
+          id: user.id,
+          username: data.username,
+          name: data.name,
+          surname: data.surname,
+          email: data.email || null,
+          phone: data.phone || null,
+          address: data.address,
+          img: data.img || null,
+          bloodType: data.bloodType,
+          sex: data.sex,
+          birthday: data.birthday,
+          gradeId: data.gradeId,
+          classId: data.classId,
+          parentId: data.parentId,
+        },
+      });
+    } catch (error) {
+      await client.users.deleteUser(user.id);
+      throw error;
+    }
 
-    // revalidatePath("/list/students");
     return { success: true, error: false };
-  } catch (err: any) {
-    console.log(err);
-    const message =
-      err?.errors?.[0]?.longMessage ||
-      err?.errors?.[0]?.message ||
-      "Something went wrong!";
-    return { success: false, error: true, message };
+  } catch {
+    return { success: false, error: true, message: "Unable to save. Check account and school details." };
   }
 };
-
-
 
 export const updateStudent = async (
   currentState: CurrentState,
   data: StudentSchema
 ) => {
-  if (!data.id) {
-    return { success: false, error: true };
-  }
+  if ((await actor()).role !== "admin") return denied;
+  const parsed = schemas.studentSchema.safeParse(data);
+  if (!parsed.success) return invalid;
+  data = parsed.data;
+  if (!data.id) return invalid;
+  if (!(await prisma.student.findUnique({ where: { id: data.id } }))) return invalid;
   try {
     const client = await clerkClient();
-    const user = await client.users.updateUser(data.id, {
+    await client.users.updateUser(data.id, {
       username: data.username,
       ...(data.password !== "" && { password: data.password }),
       firstName: data.name,
@@ -343,7 +364,6 @@ export const updateStudent = async (
         id: data.id,
       },
       data: {
-        ...(data.password !== "" && { password: data.password }),
         username: data.username,
         name: data.name,
         surname: data.surname,
@@ -359,66 +379,49 @@ export const updateStudent = async (
         parentId: data.parentId,
       },
     });
-    // revalidatePath("/list/students");
     return { success: true, error: false };
-  } catch (err: any) {
-    console.log(err);
-    const message =
-      err?.errors?.[0]?.longMessage ||
-      err?.errors?.[0]?.message ||
-      "Something went wrong!";
-    return { success: false, error: true, message };
+  } catch {
+    return { success: false, error: true, message: "Unable to save. Check account and school details." };
   }
 };
-
-
 
 export const deleteStudent = async (
   currentState: CurrentState,
   data: FormData
 ) => {
-  const id = data.get("id") as string;
+  if ((await actor()).role !== "admin") return denied;
+  const id = data.get("id");
+  if (typeof id !== "string" || !id) return invalid;
+  if (!(await prisma.student.findUnique({ where: { id: id } }))) return invalid;
   try {
     const client = await clerkClient();
-    await client.users.deleteUser(id);
+    // Check foreign keys before touching Clerk. Roll back the database
+    // deletion if the identity provider rejects the request.
+    await prisma.$transaction(async tx => {
+      await tx.student.delete({ where: { id } });
+      await client.users.deleteUser(id);
+    }, { timeout: 15000 });
 
-    await prisma.student.delete({
-      where: {
-        id: id,
-      },
-    });
-
-    // revalidatePath("/list/students");
     return { success: true, error: false };
-  } catch (err) {
-    console.log(err);
+  } catch {
     return { success: false, error: true };
   }
 };
-
-
 
 export const createExam = async (
   currentState: CurrentState,
   data: ExamSchema
 ) => {
-  // const { userId, sessionClaims } = auth();
-  // const role = (sessionClaims?.metadata as { role?: string })?.role;
-
+  const { role, userId } = await actor();
+  if (!userId || (role !== "admin" && role !== "teacher")) return denied;
+  const parsed = schemas.examSchema.safeParse(data);
+  if (!parsed.success) return invalid;
+  data = parsed.data;
+  if (data.endTime <= data.startTime) return invalid;
+  if (role === "teacher" && !(await prisma.lesson.findFirst({
+    where: { id: data.lessonId, teacherId: userId }, select: { id: true },
+  }))) return denied;
   try {
-    // if (role === "teacher") {
-    //   const teacherLesson = await prisma.lesson.findFirst({
-    //     where: {
-    //       teacherId: userId!,
-    //       id: data.lessonId,
-    //     },
-    //   });
-
-    //   if (!teacherLesson) {
-    //     return { success: false, error: true };
-    //   }
-    // }
-
     await prisma.exam.create({
       data: {
         title: data.title,
@@ -428,39 +431,30 @@ export const createExam = async (
       },
     });
 
-    // revalidatePath("/list/subjects");
     return { success: true, error: false };
-  } catch (err) {
-    console.log(err);
+  } catch {
     return { success: false, error: true };
   }
 };
-
-
 
 export const updateExam = async (
   currentState: CurrentState,
   data: ExamSchema
 ) => {
-  // const { userId, sessionClaims } = auth();
-  // const role = (sessionClaims?.metadata as { role?: string })?.role;
-
+  const { role, userId } = await actor();
+  if (!userId || (role !== "admin" && role !== "teacher")) return denied;
+  const parsed = schemas.examSchema.safeParse(data);
+  if (!parsed.success) return invalid;
+  data = parsed.data;
+  if (!data.id) return invalid;
+  if (data.endTime <= data.startTime) return invalid;
+  if (role === "teacher" && !(await prisma.lesson.findFirst({
+    where: { id: data.lessonId, teacherId: userId }, select: { id: true },
+  }))) return denied;
   try {
-    // if (role === "teacher") {
-    //   const teacherLesson = await prisma.lesson.findFirst({
-    //     where: {
-    //       teacherId: userId!,
-    //       id: data.lessonId,
-    //     },
-    //   });
-
-    //   if (!teacherLesson) {
-    //     return { success: false, error: true };
-    //   }
-    // }
-
     await prisma.exam.update({
       where: {
+        ...(role === "teacher" ? { lesson: { teacherId: userId } } : {}),
         id: data.id,
       },
       data: {
@@ -471,47 +465,43 @@ export const updateExam = async (
       },
     });
 
-    // revalidatePath("/list/subjects");
     return { success: true, error: false };
-  } catch (err) {
-    console.log(err);
+  } catch {
     return { success: false, error: true };
   }
 };
-
-
 
 export const deleteExam = async (
   currentState: CurrentState,
   data: FormData
 ) => {
-  const id = data.get("id") as string;
-
-  // const { userId, sessionClaims } = auth();
-  // const role = (sessionClaims?.metadata as { role?: string })?.role;
-
+  const { role, userId } = await actor();
+  if (!userId || (role !== "admin" && role !== "teacher")) return denied;
+  const id = data.get("id");
+  if (typeof id !== "string" || !id) return invalid;
+  if (!/^[1-9]\d*$/.test(id)) return invalid;
   try {
     await prisma.exam.delete({
       where: {
+        ...(role === "teacher" ? { lesson: { teacherId: userId } } : {}),
         id: parseInt(id),
-        // ...(role === "teacher" ? { lesson: { teacherId: userId! } } : {}),
       },
     });
 
-    // revalidatePath("/list/subjects");
     return { success: true, error: false };
-  } catch (err) {
-    console.log(err);
+  } catch {
     return { success: false, error: true };
   }
 };
-
-
 
 export const createAnnouncement = async (
   currentState: CurrentState,
   data: AnnouncementSchema
 ) => {
+  if ((await actor()).role !== "admin") return denied;
+  const parsed = schemas.announcementSchema.safeParse(data);
+  if (!parsed.success) return invalid;
+  data = parsed.data;
   try {
     await prisma.announcement.create({
       data: {
@@ -522,8 +512,7 @@ export const createAnnouncement = async (
       },
     });
     return { success: true, error: false };
-  } catch (err) {
-    console.log(err);
+  } catch {
     return { success: false, error: true };
   }
 };
@@ -532,6 +521,11 @@ export const updateAnnouncement = async (
   currentState: CurrentState,
   data: AnnouncementSchema
 ) => {
+  if ((await actor()).role !== "admin") return denied;
+  const parsed = schemas.announcementSchema.safeParse(data);
+  if (!parsed.success) return invalid;
+  data = parsed.data;
+  if (!data.id) return invalid;
   try {
     await prisma.announcement.update({
       where: { id: data.id },
@@ -543,8 +537,7 @@ export const updateAnnouncement = async (
       },
     });
     return { success: true, error: false };
-  } catch (err) {
-    console.log(err);
+  } catch {
     return { success: false, error: true };
   }
 };
@@ -553,12 +546,14 @@ export const deleteAnnouncement = async (
   currentState: CurrentState,
   data: FormData
 ) => {
-  const id = data.get("id") as string;
+  if ((await actor()).role !== "admin") return denied;
+  const id = data.get("id");
+  if (typeof id !== "string" || !id) return invalid;
+  if (!/^[1-9]\d*$/.test(id)) return invalid;
   try {
     await prisma.announcement.delete({ where: { id: parseInt(id) } });
     return { success: true, error: false };
-  } catch (err) {
-    console.log(err);
+  } catch {
     return { success: false, error: true };
   }
 };

@@ -1,21 +1,14 @@
 import type { Prisma } from "@prisma/client";
 
-export function announcementWhere(
-  role: string | undefined,
-  userId: string
-): Prisma.AnnouncementWhereInput {
+export function announcementWhere(role: string | undefined, userId: string): Prisma.AnnouncementWhereInput {
+  if (!userId) return { OR: [] };
   if (role === "admin") return {};
-
-  const classFilter: Prisma.ClassWhereInput | undefined =
-    role === "teacher"
-      ? { lessons: { some: { teacherId: userId } } }
-      : role === "student"
-      ? { students: { some: { id: userId } } }
-      : role === "parent"
-      ? { students: { some: { parentId: userId } } }
-      : undefined;
-
-  return classFilter
-    ? { OR: [{ classId: null }, { class: classFilter }] }
-    : { classId: null };
+  let audience: Prisma.ClassWhereInput;
+  switch (role) {
+    case "teacher": audience = { lessons: { some: { teacherId: userId } } }; break;
+    case "student": audience = { students: { some: { id: userId } } }; break;
+    case "parent": audience = { students: { some: { parentId: userId } } }; break;
+    default: return { OR: [] };
+  }
+  return { OR: [{ classId: null }, { class: audience }] };
 }
