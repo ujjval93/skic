@@ -243,9 +243,10 @@ const StudentForm = ({
 
               <select
                 {...register("sex")}
-                defaultValue={data?.sex || "MALE"}
+                defaultValue={data?.sex ?? ""}
                 className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
+                <option value="">Unknown</option>
                 <option value="MALE">Male</option>
                 <option value="FEMALE">Female</option>
               </select>

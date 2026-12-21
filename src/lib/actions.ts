@@ -351,8 +351,7 @@ export const updateStudent = async (
   if (!data.id) return invalid;
   if (!(await prisma.student.findUnique({ where: { id: data.id } }))) return invalid;
   try {
-    const client = await clerkClient();
-    await client.users.updateUser(data.id, {
+    if (!data.id.startsWith("register_")) await (await clerkClient()).users.updateUser(data.id, {
       username: data.username,
       ...(data.password !== "" && { password: data.password }),
       firstName: data.name,
@@ -394,12 +393,12 @@ export const deleteStudent = async (
   if (typeof id !== "string" || !id) return invalid;
   if (!(await prisma.student.findUnique({ where: { id: id } }))) return invalid;
   try {
-    const client = await clerkClient();
+    const client = id.startsWith("register_") ? null : await clerkClient();
     // Check foreign keys before touching Clerk. Roll back the database
     // deletion if the identity provider rejects the request.
     await prisma.$transaction(async tx => {
       await tx.student.delete({ where: { id } });
-      await client.users.deleteUser(id);
+      await client?.users.deleteUser(id);
     }, { timeout: 15000 });
 
     return { success: true, error: false };

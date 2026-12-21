@@ -12,6 +12,10 @@ model Admin {
 }
 
 model Student {
+  rollNumber   String? @unique
+  motherName   String?
+  fatherName   String?
+  academicYear String?
   id          String       @id
   username    String       @unique
   name        String
@@ -20,18 +24,18 @@ model Student {
   phone       String?      @unique
   address     String
   img         String?
-  bloodType   String
-  sex         UserSex
+  bloodType   String?
+  sex         UserSex?
   createdAt   DateTime     @default(now())
-  parentId    String
-  parent      Parent       @relation(fields: [parentId], references: [id])
+  parentId    String?
+  parent      Parent?       @relation(fields: [parentId], references: [id])
   classId     Int
   class       Class        @relation(fields: [classId], references: [id])
   gradeId     Int
   grade       Grade        @relation(fields: [gradeId], references: [id])
   attendances Attendance[]
   results     Result[]
-  birthday    DateTime
+  birthday    DateTime?
 }
 
 model Teacher {
