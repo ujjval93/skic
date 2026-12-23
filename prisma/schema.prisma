@@ -36,6 +36,8 @@ model Student {
   attendances Attendance[]
   results     Result[]
   birthday    DateTime?
+  @@index([parentId])
+  @@index([classId])
 }
 
 model Teacher {
@@ -114,6 +116,8 @@ model Lesson {
   exams       Exam[]
   assignments Assignment[]
   attendances Attendance[]
+  @@index([classId])
+  @@index([teacherId, classId])
 }
 
 model Exam {
@@ -125,6 +129,7 @@ model Exam {
   lessonId Int
   lesson   Lesson   @relation(fields: [lessonId], references: [id])
   results  Result[]
+  @@index([lessonId])
 }
 
 model Assignment {
@@ -136,6 +141,7 @@ model Assignment {
   lessonId Int
   lesson   Lesson   @relation(fields: [lessonId], references: [id])
   results  Result[]
+  @@index([lessonId])
 }
 
 model Result {
@@ -148,6 +154,9 @@ model Result {
   assignment   Assignment? @relation(fields: [assignmentId], references: [id])
   studentId    String
   student      Student     @relation(fields: [studentId], references: [id])
+  @@index([assignmentId])
+  @@index([examId])
+  @@index([studentId])
 }
 
 model Attendance {
@@ -159,6 +168,9 @@ model Attendance {
   student   Student @relation(fields: [studentId], references: [id])
   lessonId  Int?
   lesson    Lesson?  @relation(fields: [lessonId], references: [id])
+  @@index([date])
+  @@index([lessonId, date])
+  @@index([studentId, lessonId, date])
 }
 
 model Event {
@@ -180,6 +192,7 @@ model Announcement {
 
   classId Int?
   class   Class? @relation(fields: [classId], references: [id])
+  @@index([classId, date])
 }
 
 

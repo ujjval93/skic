@@ -1,3 +1,4 @@
+import { publicCounts } from "@/lib/publicCounts";
 import EnquirySection from "@/components/layout/EnquirySection";
 import TeacherSection from "@/components/layout/TeacherSection";
 import ResultSection from "@/components/layout/ResultSection";
@@ -18,13 +19,17 @@ import SchoolStatsSection from "@/components/layout/SchoolStatsSection";
 
 export const dynamic = "force-dynamic";
 
+const getCounts = publicCounts(() =>
+  Promise.all([prisma.student.count(), prisma.teacher.count()]),
+);
+
 export default async function HomePage() {
-  const [studentCount, teacherCount, announcements] = await Promise.all([
-    prisma.student.count(),
-    prisma.teacher.count(),
+  const [[studentCount, teacherCount], announcements] = await Promise.all([
+    getCounts(),
     prisma.announcement.findMany({
       where: { classId: null, date: { lte: new Date() } },
       take: 3,
+      select: { id: true, title: true, description: true, date: true },
       orderBy: {
         date: "desc",
       },

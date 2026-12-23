@@ -65,7 +65,8 @@ const AttendanceListPage = async ({
 
   const where: Prisma.AttendanceWhereInput = { AND: and };
 
-  const [data, total, presentCount, classes] = await prisma.$transaction([
+  const countQuery = prisma.attendance.groupBy({ by: ["present"], where, _count: true });
+  const [data, counts, classes] = await prisma.$transaction([
     prisma.attendance.findMany({
       where,
       include: {
@@ -81,8 +82,7 @@ const AttendanceListPage = async ({
       take: ITEM_PER_PAGE,
       skip: ITEM_PER_PAGE * (p - 1),
     }),
-    prisma.attendance.count({ where }),
-    prisma.attendance.count({ where: { AND: [where, { present: true }] } }),
+    countQuery,
     prisma.class.findMany({
       where: staff ? markableClassesWhere(role, userId) : { id: -1 },
       select: { id: true, name: true },
@@ -90,6 +90,8 @@ const AttendanceListPage = async ({
     }),
   ]);
 
+  const total = counts.reduce((sum, row) => sum + row._count, 0);
+  const presentCount = counts.find(row => row.present)?._count ?? 0;
   const absentCount = total - presentCount;
   const percent = total ? Math.round((presentCount / total) * 100) : 0;
   const showStudent = role !== "student";

@@ -10,6 +10,7 @@ const BigCalendarContainer = async ({
   id: string | number;
 }) => {
   const dataRes = await prisma.lesson.findMany({
+    select: { name: true, startTime: true, endTime: true },
     where: {
       ...(type === "teacherId"
         ? { teacherId: id as string }

@@ -7,11 +7,12 @@ import { auth } from "@clerk/nextjs/server";
 
 const ParentPage = async () => {
   const { userId } = await auth();
-  const currentUserId = userId;
+  if (!userId) return null;
   
   const students = await prisma.student.findMany({
+    select: { id: true, name: true, surname: true, classId: true },
     where: {
-      parentId: currentUserId!,
+      parentId: userId,
     },
   });
 

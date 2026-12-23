@@ -1,4 +1,4 @@
-import { currentUser } from "@clerk/nextjs/server";
+import { auth } from "@clerk/nextjs/server";
 import LogoutButton from "./LogoutButton";
 import MenuLink from "./MenuLink";
 
@@ -107,8 +107,8 @@ const homeRoutes: Record<string, string> = {
 };
 
 const Menu = async ({ mobile = false }: { mobile?: boolean }) => {
-  const user = await currentUser();
-  const role = user?.publicMetadata?.role as string;
+  const { sessionClaims } = await auth();
+  const role = (sessionClaims?.metadata as { role?: string })?.role ?? "";
 
   return (
     <div className="mt-6 flex flex-col gap-6 text-sm">

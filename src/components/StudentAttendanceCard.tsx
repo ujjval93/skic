@@ -1,7 +1,9 @@
 import prisma from "@/lib/prisma";
 
 const StudentAttendanceCard = async ({ id }: { id: string }) => {
-  const attendance = await prisma.attendance.findMany({
+  const attendance = await prisma.attendance.groupBy({
+    by: ["present"],
+    _count: true,
     where: {
       studentId: id,
       lessonId: null,
@@ -11,8 +13,8 @@ const StudentAttendanceCard = async ({ id }: { id: string }) => {
     },
   });
 
-  const totalDays = attendance.length;
-  const presentDays = attendance.filter((day) => day.present).length;
+  const totalDays = attendance.reduce((total, row) => total + row._count, 0);
+  const presentDays = attendance.find(row => row.present)?._count ?? 0;
   const percentage = totalDays ? Math.round((presentDays / totalDays) * 100) : "-";
   return (
     <div className="">

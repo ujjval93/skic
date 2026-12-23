@@ -84,3 +84,11 @@ An invalid list is hidden and its variable name is logged.
 The homepage submits enquiries directly to Web3Forms using the public form ID in EnquiryForm.tsx.
 Override it with NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY before building to change the recipient form.
 Verify delivery with a non-sensitive test enquiry and check the registered inbox and spam folder.
+
+### Traffic and database capacity
+
+- Apply the dashboard index migration during a low-traffic window. Standard PostgreSQL index builds may briefly block writes. Check the database target and backup first.
+- The app shares a pool per Node process. SKIC_DB_POOL_SIZE defaults to 5. Budget for all live processes, deployments and background tasks when choosing the limit. Use the provider's pooled PostgreSQL URL for the app and a direct URL for migration commands.
+- Only public student and faculty totals are reused for up to 60 seconds per worker. Announcements are fetched fresh. Form lookup reuse is limited to one server render.
+- For local checks use synthetic records and a production build. Run npm run build, then npm start. In a second terminal run node scripts/check-home.mjs 2000 25. This measures warm HTML requests on loopback with 25 workers. It excludes static assets, browser rendering, sign-in and portal activity.
+- Before a busy results day, test staging with separate test accounts and synthetic data. Increase active sessions in steps, checking response times, HTTP failures, pool waits and database CPU against the expected mix of dashboard, attendance and result views.
