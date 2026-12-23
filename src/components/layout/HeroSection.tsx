@@ -5,15 +5,16 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  MapPin,
   Pause,
   Play,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 const photos = [
-  "/school-img03.jpeg",
-  "/school-img02.jpeg",
-  "/school-img01.jpeg",
+  { src: "/school-img03.jpeg", label: "School courtyard" },
+  { src: "/school-img02.jpeg", label: "Campus entrance" },
+  { src: "/school-img01.jpeg", label: "School gathering" },
 ];
 export default function HeroSection() {
   const [slide, setSlide] = useState(0);
@@ -34,38 +35,52 @@ export default function HeroSection() {
 
   return (
     <section className="campus" aria-label="School campus">
-      {photos.map((src, i) => (
-        <Image
-          key={src}
-          src={src}
-          alt=""
-          fill
-          sizes="100vw"
-          priority={i === 0}
-          className={slide === i ? "opacity-100" : "opacity-0"}
-        />
-      ))}
+      <div className="campus-photos">
+        {photos.map(({ src, label }, i) => (
+          <Image
+            key={src}
+            src={src}
+            alt={label}
+            aria-hidden={slide !== i}
+            fill
+            sizes="(max-width: 767px) 100vw, 67vw"
+            priority={i === 0}
+            className={slide === i ? "opacity-100" : "opacity-0"}
+          />
+        ))}
+      </div>
       <div className="frame cover">
-        <p className="kicker">Gaddopur, Jaunpur</p>
+        <p className="campus-location">
+          <MapPin size={16} aria-hidden="true" /> Gaddopur, Jaunpur
+        </p>
         <h1>
-          Inspiring Minds.
+          Shri Krishna
           <br />
-          <em>Building Futures.</em>
+          <em>
+            Inter College
+            <svg viewBox="0 0 340 18" aria-hidden="true">
+              <path fill="currentColor" d="M1 15Q145 -10 338 11Q165 3 5 18Z" />
+            </svg>
+          </em>
         </h1>
         <p>
-          Shri Krishna Inter College offers Hindi and English medium education
-          from LKG through Class 12.
+          Hindi and English medium education from LKG to Class 12, affiliated with the UP Board.
         </p>
         <div className="actions">
-          <a className="cta gold" href="#admissions">
-            Admissions <ArrowRight size={18} />
+          <a className="cta gold" href="#contact">
+            Admission enquiry <ArrowRight size={17} />
           </a>
-          <a className="cta outline-btn" href="#about">
-            About our school
-          </a>
+          <a className="cta outline-btn" href="#about">About us</a>
         </div>
-        <div className="slides">
-          <span>0{slide + 1} / 03</span>
+        <div className="slides" role="group" aria-label="Campus gallery">
+          <div className="previews">
+            {photos.map(({ src, label }, i) => (
+              <button key={src} aria-label={`Show ${label}`} aria-pressed={slide === i}
+                onClick={() => move(i - slide)}>
+                <Image src={src} alt="" fill sizes="64px" />
+              </button>
+            ))}
+          </div>
           <button aria-label="Previous photo" onClick={() => move(-1)}>
             <ChevronLeft />
           </button>
