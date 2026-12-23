@@ -54,9 +54,6 @@ export default function EnquiryForm() {
         <label>Class (optional)
           <input className={field} name="class" placeholder="e.g. Class 6" maxLength={30} />
         </label>
-        <label className="sm:col-span-2">Email (optional)
-          <input className={field} name="email" type="email" autoComplete="email" maxLength={254} />
-        </label>
         <label className="sm:col-span-2">
           Address (optional)
           <input
