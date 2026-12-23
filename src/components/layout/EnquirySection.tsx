@@ -1,26 +1,8 @@
 import Image from "next/image";
 
-const schoolForm =
-  "https://docs.google.com/forms/d/e/1FAIpQLSfZKNaRNwzNrk4Puq-kzUok-PlXjv3Q8h-17bMm6okZVoqGiw/viewform";
-
-function enquiryForm(value?: string) {
-  if (!value || !URL.canParse(value)) return;
-  const url = new URL(value);
-  if (url.protocol !== "https:" || url.username || url.password || url.port) return;
-  if (url.hostname === "forms.gle" && /^\/[a-zA-Z0-9_-]+\/?$/.test(url.pathname)) {
-    return { href: url.href };
-  }
-  if (url.hostname === "docs.google.com" &&
-      /^\/forms\/d\/(?:e\/)?[\w-]+\/viewform\/?$/.test(url.pathname)) {
-    url.searchParams.delete("embedded");
-    const href = url.href;
-    url.searchParams.set("embedded", "true");
-    return { href, embed: url.href };
-  }
-}
+import EnquiryForm from "./EnquiryForm";
 
 export default function EnquirySection() {
-  const form = enquiryForm(process.env.SKIC_ENQUIRY_FORM_URL ?? schoolForm);
   return (
     <section id="contact" className="relative overflow-hidden leading-normal py-16 md:py-20">
       <div className="absolute inset-0">
@@ -206,22 +188,7 @@ export default function EnquirySection() {
             <p className="mb-4 text-sm text-gray-600">
               Ask about admissions, classes, fees or a campus visit.
             </p>
-            {form?.embed && (
-              <iframe
-                title="School enquiry form"
-                style={{ height: "clamp(480px, 68vh, 660px)" }}
-                loading="lazy"
-                src={form.embed}
-              />
-            )}
-            <a
-              className="mt-4 block rounded-lg bg-blue-700 p-4 text-center !text-white hover:bg-blue-800"
-              href={form?.href ?? "mailto:admissions@shrikrishnacollege.edu?subject=School%20enquiry"}
-              target={form ? "_blank" : undefined}
-              rel="noopener noreferrer"
-            >
-              {form ? "Open enquiry form ↗" : "Email admissions"}
-            </a>
+            <EnquiryForm />
           </div>
         </div>
       </div>
