@@ -1,5 +1,6 @@
 "use client";
 
+import { CircleCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 // Web3Forms public form identifier, visible in the browser.
@@ -56,20 +57,43 @@ export default function EnquiryForm() {
         <label className="sm:col-span-2">Email (optional)
           <input className={field} name="email" type="email" autoComplete="email" maxLength={254} />
         </label>
+        <label className="sm:col-span-2">
+          Address (optional)
+          <input
+            className={field}
+            name="address"
+            placeholder="Village or locality, district"
+            maxLength={200}
+          />
+        </label>
         <label className="sm:col-span-2">Message
           <textarea className={field} rows={4} name="message" required maxLength={1500} />
         </label>
         <p className="sm:col-span-2 font-normal text-slate-600">
           Web3Forms sends your enquiry to the school. Please leave out student IDs and private records.
         </p>
-        <button type="submit" className="sm:col-span-2 py-3 disabled:opacity-60">
+      </fieldset>
+      <div role="status" aria-atomic="true">
+        {status === "sent" && (
+          <div className="mt-4 flex items-center gap-3 rounded-lg border border-green-300 bg-green-50 p-4 text-sm text-green-900">
+            <CircleCheck aria-hidden="true" className="shrink-0" />
+            <p>
+              <span className="block font-bold">Enquiry submitted successfully!</span>
+              Thank you for contacting Shri Krishna Inter College.
+            </p>
+          </div>
+        )}
+        {status === "error" && (
+          <p className="mt-3 text-sm font-semibold text-red-800">
+            Submission could not be confirmed. Please try again or call the school.
+          </p>
+        )}
+      </div>
+      {status !== "sent" && (
+        <button type="submit" disabled={sending} className="mt-4 w-full py-3 disabled:opacity-60">
           {sending ? "Sending…" : "Submit Enquiry"}
         </button>
-      </fieldset>
-      <p role="status" className="mt-3 text-sm font-semibold">
-        {status === "sent" && "Thank you! Your enquiry was submitted."}
-        {status === "error" && "Submission could not be confirmed. Please try again or call the school."}
-      </p>
+      )}
     </form>
   );
 }
