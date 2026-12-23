@@ -146,7 +146,7 @@
   }
   & .campus-photos {
     position: absolute;
-    inset: 0 0 0 33%;
+    inset: 0;
   }
   & .campus img {
     object-fit: cover;
@@ -158,63 +158,88 @@
     inset: 0;
     z-index: 1;
     background:
-      linear-gradient(90deg, #081e39 33%, #081e39dd 40%, transparent 72%),
-      linear-gradient(transparent 65%, #041329b8);
+      linear-gradient(180deg, #10161033, #0b100c52 45%, #080e0db3),
+      radial-gradient(ellipse at center, #090f0c91, transparent 78%);
   }
   & .cover {
     position: relative;
     z-index: 2;
-    padding-block: clamp(72px, 7vw, 106px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: clamp(74px, 7vw, 124px);
+    padding-bottom: 28px;
   }
   & .campus-location {
     display: flex;
     align-items: center;
     gap: 8px;
     text-transform: uppercase;
-    letter-spacing: .16em;
+    letter-spacing: .18em;
     font-size: 12px;
     font-weight: 700;
+    text-shadow: 0 1px 5px #000;
   }
   & .campus-location svg, & #admissions .kicker {
     color: var(--gold);
   }
   & .cover h1 {
-    font:
-      bold clamp(3.4rem, 6.6vw, 6rem)/1.02 Georgia,
-      serif;
-    letter-spacing: -0.045em;
-    margin: 20px 0 32px;
+    width: fit-content;
+    font: 500 clamp(3rem, 8.3vw, 7.8rem)/1.06 Georgia, "Times New Roman", serif;
+    letter-spacing: -.045em;
+    text-shadow: 0 3px 22px #0008;
+    margin: 18px 0 24px;
   }
-  & .cover em svg {
-    position: absolute;
-    width: 92%;
-    bottom: -9%;
-    left: 4%;
+  & .cover h1 span {
+    display: flex;
+    align-items: center;
+    gap: .65em;
+    margin-top: .46em;
+    font: 600 .24em/1.4 var(--font-plus-jakarta-sans, sans-serif);
+    color: #ffdc8c;
+    text-transform: uppercase;
+    letter-spacing: .27em;
   }
-  & .cover em {
-    position: relative;
-    display: inline-block;
-    color: var(--gold);
+  & .cover h1 span::before, & .cover h1 span::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, currentColor);
   }
-  & .cover h1 + p {
-    max-width: min(40vw, 440px);
-    font-size: clamp(16px, 1.3vw, 18px);
+  & .cover h1 span::after { transform: rotate(180deg) }
+  & .campus-intro {
+    font-size: clamp(15px, 1.25vw, 18px);
+    font-weight: 500;
+    text-shadow: 0 1px 6px #000;
+    text-wrap: balance;
   }
   & .cover .actions {
     margin-top: 30px;
+    justify-content: center;
   }
+  & .cover .cta { padding: 14px 25px }
+  & .cover .outline-btn, & .slides > button {
+    background: #111d1d55;
+    backdrop-filter: blur(10px);
+  }
+  & .cover .outline-btn:hover, & .slides > button:hover { background: #14202acc }
   & .slides {
-    position: absolute;
-    bottom: 30px;
-    right: 0;
+    width: 100%;
+    margin-top: clamp(54px, 6vw, 94px);
     font-size: 13px;
     font-weight: 600;
     gap: 9px;
   }
+  & .photo-count {
+    margin-right: 8px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .12em;
+  }
   & .previews {
     display: flex;
     gap: 7px;
-    margin-right: 12px;
+    margin-right: auto;
   }
   & .previews button {
     position: relative;
@@ -226,7 +251,7 @@
   }
   & .previews button[aria-pressed="true"] {
     border-color: var(--gold);
-    box-shadow: 0 0 0 2px #081e39;
+    box-shadow: 0 2px 8px #0005;
   }
   & .previews button:not([aria-pressed="true"]):not(:hover) img {
     opacity: .72;
@@ -395,9 +420,6 @@
       display: none;
     }
   }
-  @media (48rem <= width < 60rem) {
-    & .previews { display: none }
-  }
   @media (width < 48rem) {
     & .pair,
     & .features {
@@ -419,51 +441,47 @@
     & .brand small {
       font-size: 12px;
     }
-    & .campus {
-      --photo-height: clamp(210px, 58vw, 320px);
-      background: #081e39;
-    }
-    & .campus-photos {
-      inset: 0 0 auto;
-      height: var(--photo-height);
-    }
     & .cover {
-      padding-block: calc(var(--photo-height) - 34px) 32px;
+      padding-block: clamp(92px, 26vw, 135px) 20px;
     }
     & .campus::before {
-      height: var(--photo-height);
-      background: linear-gradient(transparent 40%, #081e39 99%);
+      background: linear-gradient(#10161044, #090f0c99 35%, #090f0caa 70%, #080e0dc9);
     }
     & .cover h1 {
-      font-size: clamp(2rem, 13vw, 4rem);
-      margin: 12px 0 22px;
+      font-size: clamp(2.8rem, 15vw, 5.4rem);
+      margin: 18px 0 22px;
     }
-    & .cover h1 + p {
-      max-width: 440px;
-    }
-    & .cover .actions {
-      margin-top: 22px;
-    }
-    & .previews {
-      margin-right: auto;
-      gap: 4px;
-    }
-    & .previews button {
-      width: clamp(40px, 14vw, 64px);
-      height: 40px;
-    }
-    & .actions {
-      gap: 10px;
-    }
+    & .campus-intro { max-width: 300px }
+    & .campus-location { font-size: 11px }
+    & .cover .actions { margin-top: 24px }
+    & .actions { gap: 10px }
     & .cover .cta {
       padding: 12px;
       font-size: 13px;
     }
     & .slides {
-      position: static;
-      margin-top: 28px;
+      margin-top: 60px;
       gap: 6px;
     }
+    & .previews { gap: 0 }
+    & .previews button {
+      display: grid;
+      place-items: center;
+      width: clamp(26px, 8vw, 40px);
+      height: 44px;
+      border: none;
+      background: transparent;
+    }
+    & .previews button::before {
+      content: "";
+      width: 75%;
+      height: 4px;
+      border-radius: 3px;
+      background: #ffffff80;
+    }
+    & .previews button[aria-pressed="true"] { box-shadow: none }
+    & .previews button[aria-pressed="true"]::before { background: var(--gold) }
+    & .previews img, & .photo-count { display: none }
     & .facts {
       grid-template-columns: repeat(2, 1fr);
       gap: 22px 0;
