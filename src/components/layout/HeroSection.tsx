@@ -11,11 +11,14 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
+const extraPhotos: string[] = JSON.parse(process.env.NEXT_PUBLIC_SCHOOL_PHOTOS ?? "[]");
 const photos = [
   { src: "/school-img03.jpeg", label: "School courtyard" },
   { src: "/school-img02.jpeg", label: "Campus entrance" },
   { src: "/school-img01.jpeg", label: "School gathering" },
+  ...extraPhotos.map((src, i) => ({ src, label: "Campus photo " + (i + 4) })),
 ];
+
 export default function HeroSection() {
   const [slide, setSlide] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -43,7 +46,7 @@ export default function HeroSection() {
             alt={label}
             aria-hidden={slide !== i}
             fill
-            sizes="(max-width: 767px) 100vw, 67vw"
+            sizes="100vw"
             priority={i === 0}
             className={slide === i ? "opacity-100" : "opacity-0"}
           />
@@ -55,16 +58,10 @@ export default function HeroSection() {
         </p>
         <h1>
           Shri Krishna
-          <br />
-          <em>
-            Inter College
-            <svg viewBox="0 0 340 18" aria-hidden="true">
-              <path fill="currentColor" d="M1 15Q145 -10 338 11Q165 3 5 18Z" />
-            </svg>
-          </em>
+          <span>Inter College</span>
         </h1>
-        <p>
-          Hindi and English medium education from LKG to Class 12, affiliated with the UP Board.
+        <p className="campus-intro">
+          LKG to Class 12 · Hindi &amp; English Medium · UP Board
         </p>
         <div className="actions">
           <a className="cta gold" href="#contact">
@@ -81,6 +78,9 @@ export default function HeroSection() {
               </button>
             ))}
           </div>
+          <span className="photo-count" aria-live={playing ? "off" : "polite"}>
+            {slide + 1} / {photos.length}
+          </span>
           <button aria-label="Previous photo" onClick={() => move(-1)}>
             <ChevronLeft />
           </button>
