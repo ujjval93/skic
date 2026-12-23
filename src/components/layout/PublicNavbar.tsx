@@ -8,8 +8,10 @@ import { useState } from "react";
 const navLinks = [
   { label: "About", href: "#about" },
   { label: "Academics", href: "#academics" },
+  { label: "Teachers", href: "#teachers" },
+  { label: "Toppers", href: "#toppers" },
   { label: "Admissions", href: "#admissions" },
-  { label: "News & Events", href: "#news" },
+  { label: "News", href: "#news" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -34,12 +36,12 @@ const PublicNavbar = () => {
           aria-controls="school-links"
           aria-expanded={open}
           aria-label="Toggle menu"
-          className="lg:hidden"
+          className="xl:hidden"
           onClick={() => setOpen(!open)}
         >
           {open ? <X /> : <Menu />}
         </button>
-        <nav id="school-links" className={open ? "flex" : "hidden lg:flex"}>
+        <nav id="school-links" className={open ? "flex" : "hidden xl:flex"}>
           {navLinks.map((link) => (
             <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
               {link.label}

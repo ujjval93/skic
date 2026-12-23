@@ -66,3 +66,15 @@ The register import creates school records only. Open Students → Student login
 3. Select two authorised students first. Confirm the roll numbers, issue accounts, and hand each student only their own credentials privately. Clear passwords before leaving the screen. Temporary passwords are displayed once and remain valid until changed or reset. Verify both students are prompted to change passwords and can see only their own records before continuing.
 4. Continue in groups of up to ten. A failure stops the batch. Check Clerk and the linked record before retrying. Earlier successful accounts remain linked. If a response was lost, reset only the affected linked student after verifying identity. Do not delete existing accounts to resolve a username collision.
 5. The reset button revokes sessions and replaces the password. If the reset fails partway through, inspect Clerk and retry before handing out credentials. Account creation and database linking are separate operations. If automatic cleanup fails, reconcile the Clerk external ID against the register ID before retrying.
+
+### Public homepage profiles
+
+Set these optional server environment variables to JSON arrays and restart or redeploy.
+Use only details and photos approved for public display. Keep private register data out of these lists.
+The principal is already shown. Without photos the page shows initials.
+
+- `SKIC_PUBLIC_TEACHERS` entries take a string `name`, string `subject` and optional `photo`.
+- `SKIC_PUBLIC_TOPPERS` entries take a string `name`, numeric `grade` (10 or 12), numeric `year`, positive integer `rank`, numeric `percentage` (0–100) and optional `photo`.
+
+For photos use a public file like `/profiles/faculty-01.webp` under `public/profiles`.
+An invalid list is hidden and its variable name is logged.

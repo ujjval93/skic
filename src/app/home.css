@@ -325,7 +325,7 @@
     font-size: 14px;
   }
 
-  @media (width < 64rem) {
+  @media (width < 80rem) {
     & nav {
       position: absolute;
       inset: 100% 0 auto;
@@ -434,4 +434,45 @@
       transition: none;
     }
   }
+}
+
+.school-home {
+  & .faculty-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+    gap: 20px;
+  }
+  & .faculty-list > div, & .honours {
+    background: white;
+    border: 1px solid var(--line);
+    padding: clamp(16px, 2vw, 28px);
+    border-radius: 12px;
+  }
+  & .public-profile, & .award, & .honours h3 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  & .public-profile { font-size: 15px; line-height: 1.5 }
+  & .public-profile strong { font-size: 17px }
+  & .public-profile :is(img, span) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: clamp(46px, 6vw, 64px);
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--gold);
+    font-weight: 700;
+  }
+  & .honours h3 { margin-bottom: 18px }
+  & .honours svg { color: #a26a08 }
+  & .award {
+    justify-content: space-between;
+    border-top: 1px solid var(--line);
+    padding-block: 16px;
+  }
+  & .award > strong { white-space: nowrap; font-size: 18px }
 }

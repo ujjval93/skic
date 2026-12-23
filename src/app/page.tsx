@@ -1,3 +1,5 @@
+import TeacherSection from "@/components/layout/TeacherSection";
+import ResultSection from "@/components/layout/ResultSection";
 import "./home.css";
 import prisma from "@/lib/prisma";
 import PublicNavbar from "@/components/layout/PublicNavbar";
@@ -42,6 +44,8 @@ export default async function HomePage() {
           <AffiliationSection />
         </div>
         <AcademicSection />
+        <TeacherSection />
+        <ResultSection />
         <WhyChooseSection />
         <AdmissionSection />
         <NewsSection announcements={announcements} />

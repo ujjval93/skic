@@ -29,9 +29,6 @@ export default function NewsSection({ announcements }: NewsSectionProps) {
           <p className="whitespace-pre-line pt-3">{description}</p>
         </details>
       ))}
-      <a href="/list/results" className="inline-block mt-6 underline">
-        View results in the school portal →
-      </a>
     </section>
   );
 }
