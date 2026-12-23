@@ -78,3 +78,11 @@ The principal is already shown. Without photos the page shows initials.
 
 For photos use a public file like `/profiles/faculty-01.webp` under `public/profiles`.
 An invalid list is hidden and its variable name is logged.
+
+### Get in Touch
+
+Set SKIC_ENQUIRY_FORM_URL to the published Google Forms responder URL and restart or redeploy.
+A full https://docs.google.com/forms/d/e/FORM_ID/viewform URL enables the inline form.
+A https://forms.gle/ short link opens in a new tab only. Without a valid link the site offers email and phone.
+Use the school account to enable Responses → More → Get email notifications for new responses.
+Check access as a signed-out visitor and keep response summaries private.

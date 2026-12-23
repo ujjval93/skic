@@ -1,3 +1,4 @@
+import EnquirySection from "@/components/layout/EnquirySection";
 import TeacherSection from "@/components/layout/TeacherSection";
 import ResultSection from "@/components/layout/ResultSection";
 import "./home.css";
@@ -49,7 +50,8 @@ export default async function HomePage() {
         <WhyChooseSection />
         <AdmissionSection />
         <NewsSection announcements={announcements} />
-        <div className="wash" id="contact">
+        <EnquirySection />
+        <div>
           <div className="frame block-space pair">
             <ContactSection />
             <MapSection />
