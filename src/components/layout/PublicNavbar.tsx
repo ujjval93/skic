@@ -1,58 +1,85 @@
 "use client";
-import { Menu, X, LogIn } from "lucide-react";
-
+import { Menu, X, LogIn, Phone, GraduationCap, Megaphone } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
-const navLinks = [
-  { label: "About", href: "#about" },
-  { label: "Academics", href: "#academics" },
-  { label: "Teachers", href: "#teachers" },
-  { label: "Toppers", href: "#toppers" },
-  { label: "Admissions", href: "#admissions" },
-  { label: "News", href: "#news" },
-  { label: "Contact", href: "#contact" },
+const links = [
+  ["About", "about"],
+  ["Academics", "academics"],
+  ["Teachers", "teachers"],
+  ["Toppers", "toppers"],
+  ["Admissions", "admissions"],
+  ["News", "news"],
+  ["Contact", "contact"],
 ];
 
-const PublicNavbar = () => {
+export default function PublicNavbar() {
   const [open, setOpen] = useState(false);
-
+  const toggle = useRef<HTMLButtonElement>(null);
   return (
-    <header
-      onKeyDown={(e) => {
-        if (e.key === "Escape") setOpen(false);
-      }}
-    >
-      <div className="frame bar">
-        <Link href="/" className="brand" onClick={() => setOpen(false)}>
-          <Image src="/school-logo.png" alt="" width={54} height={54} />
-          <span>
-            Shri Krishna Inter College
-            <small lang="hi">श्री कृष्ण इंटर कॉलेज, जौनपुर</small>
-          </span>
-        </Link>
-        <button
-          aria-controls="school-links"
-          aria-expanded={open}
-          aria-label="Toggle menu"
-          className="xl:hidden"
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X /> : <Menu />}
-        </button>
-        <nav id="school-links" className={open ? "flex" : "hidden xl:flex"}>
-          {navLinks.map((link) => (
-            <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
-              {link.label}
-            </a>
-          ))}
-          <Link className="cta" href="/sign-in">
-            <LogIn size={17} /> Sign in
+    <>
+      <a href="#main" className="skip-school">
+        Skip to content
+      </a>
+      <div className="shortcuts">
+        <div className="frame">
+          <a href="tel:+919621379990">
+            <Phone size={14} /> <span>+91 96213 79990</span>
+          </a>
+          <a href="#news">
+            <Megaphone size={16} /> Notices
+          </a>
+          <Link href="/list/results" prefetch={false}>
+            <GraduationCap size={17} /> Results
           </Link>
-        </nav>
+        </div>
       </div>
-    </header>
+      <header
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && open) {
+            setOpen(false);
+            toggle.current?.focus();
+          }
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+        }}
+      >
+        <div className="frame bar">
+          <a href="#top" className="brand" onClick={() => setOpen(false)}>
+            <Image src="/school-logo.png" alt="" width={54} height={54} />
+            <span>
+              Shri Krishna Inter College
+              <small lang="hi">श्री कृष्ण इंटर कॉलेज, जौनपुर</small>
+            </span>
+          </a>
+          <button
+            ref={toggle}
+            aria-controls="school-links"
+            aria-expanded={open}
+            aria-label="Toggle menu"
+            className="xl:hidden"
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+          <nav
+            aria-label="Main"
+            id="school-links"
+            className={open ? "flex" : "hidden xl:flex"}
+          >
+            {links.map(([label, id]) => (
+              <a key={id} href={"#" + id} onClick={() => setOpen(false)}>
+                {label}
+              </a>
+            ))}
+            <Link className="cta" href="/sign-in">
+              <LogIn size={17} /> Sign in
+            </Link>
+          </nav>
+        </div>
+      </header>
+    </>
   );
-};
-export default PublicNavbar;
+}

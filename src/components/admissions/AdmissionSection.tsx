@@ -1,19 +1,16 @@
 export default function AdmissionSection() {
   return (
     <section id="admissions">
-      <div className="frame bar">
-        <div>
-          <p className="kicker">Admissions</p>
-          <h2>Join our school</h2>
-          <p>
-            Ask the school office about available places and documents for
-            admission.
-          </p>
-        </div>
-        <a className="cta gold" href="#contact">
-          Contact admissions →
-        </a>
-      </div>
+      <p className="kicker">Admissions</p>
+      <h2>How to apply</h2>
+      <ol>
+        <li>Choose the class and preferred medium.</li>
+        <li>Send an enquiry with your mobile number.</li>
+        <li>Confirm seats, fees and documents with the office.</li>
+      </ol>
+      <a href="#contact" className="cta gold">
+        Enquire about admission →
+      </a>
     </section>
   );
 }

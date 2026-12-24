@@ -13,7 +13,7 @@ import ContactSection from "@/components/layout/ContactSection";
 import MapSection from "@/components/layout/MapSection";
 import PublicFooter from "@/components/layout/PublicFooter";
 import AboutSection from "@/components/about/AboutSection";
-import AffiliationSection from "@/components/layout/AffiliationSection";
+
 import WhyChooseSection from "@/components/layout/WhyChooseSection";
 import SchoolStatsSection from "@/components/layout/SchoolStatsSection";
 
@@ -37,30 +37,31 @@ export default async function HomePage() {
   ]);
 
   return (
-    <div className="school-home">
+    <div className="school-home" id="top">
       <PublicNavbar />
-      <main>
+      <main id="main">
         <HeroSection />
         <SchoolStatsSection
           studentCount={studentCount}
           teacherCount={teacherCount}
         />
-        <div className="frame block-space pair" id="about">
-          <AboutSection />
-          <AffiliationSection />
-        </div>
+        <AboutSection />
         <AcademicSection />
-        <TeacherSection />
-        <ResultSection />
         <WhyChooseSection />
-        <AdmissionSection />
-        <NewsSection announcements={announcements} />
-        <EnquirySection />
-        <div>
-          <div className="frame block-space pair">
-            <ContactSection />
-            <MapSection />
+        <div className="wash">
+          <div className="frame block-space community">
+            <TeacherSection />
+            <ResultSection />
           </div>
+        </div>
+        <div className="frame block-space updates">
+          <AdmissionSection />
+          <NewsSection announcements={announcements} />
+        </div>
+        <EnquirySection />
+        <div className="frame block-space pair visit">
+          <ContactSection />
+          <MapSection />
         </div>
       </main>
       <PublicFooter />

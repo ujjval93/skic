@@ -9,10 +9,15 @@ type NewsSectionProps = {
 
 export default function NewsSection({ announcements }: NewsSectionProps) {
   return (
-    <section id="news" className="frame block-space">
-      <p className="kicker">Notice board</p>
-      <h2>News &amp; announcements</h2>
-      {announcements.length === 0 && <p>No school announcements yet.</p>}
+    <section id="news" className="notices">
+      <p className="kicker">School updates</p>
+      <h2>Notice board</h2>
+      {announcements.length === 0 && (
+        <p className="empty-news">
+          No new notices. For admission dates or class enquiries,{" "}
+          <a href="#contact">ask the school office</a>.
+        </p>
+      )}
       {announcements.map(({ id, title, date, description }) => (
         <details key={id}>
           <summary>

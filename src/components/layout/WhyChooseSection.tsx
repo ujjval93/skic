@@ -1,4 +1,4 @@
-"use client";
+import Image from "next/image";
 
 import {
   BookOpen,
@@ -47,20 +47,29 @@ const features = [
 
 export default function WhyChooseSection() {
   return (
-    <section className="frame block-space">
-      <p className="kicker">School life</p>
-      <h2>Why choose SKIC?</h2>
-      <div className="features">
-        {features.map(({ icon: Icon, title, description }) => (
-          <article key={title}>
-            <Icon />
-            <div>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </div>
-          </article>
+    <section id="school-life" className="frame block-space pair">
+      <div>
+        <p className="kicker">School life</p>
+        <h2>Why choose SKIC?</h2>
+        {features.map(({ icon: Icon, title, description }, i) => (
+          <details key={title} name="school-life" open={i === 0}>
+            <summary>
+              <Icon size={20} />
+              {title}
+            </summary>
+            <p>{description}</p>
+          </details>
         ))}
       </div>
+      <figure className="school-photo">
+        <Image
+          src="/school-img05.jpeg"
+          alt="Students playing together outdoors on campus"
+          fill
+          sizes="(max-width: 800px) 90vw, 560px"
+        />
+        <figcaption>Beyond the classroom</figcaption>
+      </figure>
     </section>
   );
 }
