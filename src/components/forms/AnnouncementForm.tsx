@@ -1,5 +1,9 @@
 "use client";
 
+import type { Announcement } from "@prisma/client";
+import type { RelatedData } from "../FormContainer";
+import type { Resolver } from "react-hook-form";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import InputField from "../InputField";
@@ -11,7 +15,7 @@ import {
 
 import { createAnnouncement, updateAnnouncement } from "@/lib/actions";
 
-import { useFormState } from "react-dom";
+import { useActionState, startTransition } from "react";
 
 import { Dispatch, SetStateAction, useEffect } from "react";
 
@@ -20,9 +24,9 @@ import { useRouter } from "next/navigation";
 
 type AnnouncementFormProps = {
   type: "create" | "update";
-  data?: any;
+  data?: Partial<Announcement>;
   setOpen: Dispatch<SetStateAction<boolean>>;
-  relatedData?: any;
+  relatedData?: RelatedData;
 };
 
 const AnnouncementForm = ({
@@ -36,10 +40,10 @@ const AnnouncementForm = ({
     handleSubmit,
     formState: { errors },
   } = useForm<AnnouncementSchema>({
-    resolver: zodResolver(announcementSchema) as any,
+    resolver: zodResolver(announcementSchema) as Resolver<AnnouncementSchema>,
   });
 
-  const [state, formAction] = useFormState(
+  const [state, formAction] = useActionState(
     type === "create" ? createAnnouncement : updateAnnouncement,
     {
       success: false,
@@ -50,8 +54,7 @@ const AnnouncementForm = ({
   const router = useRouter();
 
   const onSubmit = handleSubmit((data) => {
-    console.log(data);
-    formAction(data);
+    startTransition(() => formAction(data));
   });
 
   useEffect(() => {
@@ -65,7 +68,7 @@ const AnnouncementForm = ({
     }
   }, [state, router, type, setOpen]);
 
-  const { classes } = relatedData;
+  const classes = relatedData?.announcementClasses;
 
   return (
     <form className="flex flex-col gap-8" onSubmit={onSubmit}>

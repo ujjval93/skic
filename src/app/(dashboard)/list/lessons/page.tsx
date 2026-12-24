@@ -9,8 +9,8 @@ import { Class, Lesson, Prisma, Subject, Teacher } from "@prisma/client";
 import Image from "next/image";
 import { auth } from "@clerk/nextjs/server";
 
-type LessonList = Lesson & { subject: Subject } & { class: Class } & {
-  teacher: Teacher;
+type LessonList = Lesson & { subject: Pick<Subject, "name"> } & { class: Pick<Class, "name"> } & {
+  teacher: Pick<Teacher, "name" | "surname">;
 };
 
 

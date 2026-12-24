@@ -5,7 +5,7 @@ import TableSearch from "@/components/TableSearch";
 import prisma from "@/lib/prisma";
 import { markableClassesWhere } from "@/lib/classAccess";
 import { ITEM_PER_PAGE } from "@/lib/settings";
-import { todayIST } from "@/lib/today";
+import { todayIST, validSchoolDate } from "@/lib/today";
 import { auth } from "@clerk/nextjs/server";
 import type { Prisma } from "@prisma/client";
 import Link from "next/link";
@@ -36,8 +36,7 @@ const AttendanceListPage = async ({
   const today = todayIST();
   const staff = role === "admin" || role === "teacher";
 
-  const date =
-    sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) ? sp.date : undefined;
+  const date = validSchoolDate(sp.date) ? sp.date : undefined;
   const parsedClass = sp.classId ? parseInt(sp.classId) : NaN;
   const classId = staff && !Number.isNaN(parsedClass) ? parsedClass : undefined;
   const search = sp.search?.trim();
@@ -66,7 +65,8 @@ const AttendanceListPage = async ({
 
   const where: Prisma.AttendanceWhereInput = { AND: and };
 
-  const [data, total, presentCount, classes] = await prisma.$transaction([
+  const countQuery = prisma.attendance.groupBy({ by: ["present"], where, _count: true });
+  const [data, counts, classes] = await prisma.$transaction([
     prisma.attendance.findMany({
       where,
       include: {
@@ -82,8 +82,7 @@ const AttendanceListPage = async ({
       take: ITEM_PER_PAGE,
       skip: ITEM_PER_PAGE * (p - 1),
     }),
-    prisma.attendance.count({ where }),
-    prisma.attendance.count({ where: { AND: [where, { present: true }] } }),
+    countQuery,
     prisma.class.findMany({
       where: staff ? markableClassesWhere(role, userId) : { id: -1 },
       select: { id: true, name: true },
@@ -91,6 +90,8 @@ const AttendanceListPage = async ({
     }),
   ]);
 
+  const total = counts.reduce((sum, row) => sum + row._count, 0);
+  const presentCount = counts.find(row => row.present)?._count ?? 0;
   const absentCount = total - presentCount;
   const percent = total ? Math.round((presentCount / total) * 100) : 0;
   const showStudent = role !== "student";

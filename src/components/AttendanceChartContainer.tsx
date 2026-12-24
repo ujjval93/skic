@@ -1,61 +1,26 @@
+import { todayIST } from "@/lib/today";
 import Image from "next/image";
 import AttendanceChart from "./AttendanceChart";
 import prisma from "@/lib/prisma";
 
 const AttendanceChartContainer = async () => {
-  const today = new Date();
-  const dayOfWeek = today.getDay();
-  const daysSinceMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
-
-  const lastMonday = new Date(today);
-
-  lastMonday.setDate(today.getDate() - daysSinceMonday);
-
-  const resData = await prisma.attendance.findMany({
-    where: {
-      date: {
-        gte: lastMonday,
-      },
-    },
-    select: {
-      date: true,
-      present: true,
-    },
+  // Daily marks store the school calendar date at UTC midnight.
+  const monday = new Date(todayIST());
+  monday.setUTCDate(monday.getUTCDate() - (monday.getUTCDay() + 6) % 7);
+  const saturday = new Date(monday);
+  saturday.setUTCDate(saturday.getUTCDate() + 5);
+  const rows = await prisma.attendance.groupBy({
+    by: ["date", "present"],
+    where: { date: { gte: monday, lt: saturday }, lessonId: null },
+    _count: true,
   });
-
-  // console.log(data)
-
-  const daysOfWeek = ["Mon", "Tue", "Wed", "Thu", "Fri"];
-
-  const attendanceMap: { [key: string]: { present: number; absent: number } } =
-    {
-      Mon: { present: 0, absent: 0 },
-      Tue: { present: 0, absent: 0 },
-      Wed: { present: 0, absent: 0 },
-      Thu: { present: 0, absent: 0 },
-      Fri: { present: 0, absent: 0 },
-    };
-
-  resData.forEach((item) => {
-    const itemDate = new Date(item.date);
-    const dayOfWeek = itemDate.getDay();
-    
-    if (dayOfWeek >= 1 && dayOfWeek <= 5) {
-      const dayName = daysOfWeek[dayOfWeek - 1];
-
-      if (item.present) {
-        attendanceMap[dayName].present += 1;
-      } else {
-        attendanceMap[dayName].absent += 1;
-      }
-    }
-  });
-
-  const data = daysOfWeek.map((day) => ({
-    name: day,
-    present: attendanceMap[day].present,
-    absent: attendanceMap[day].absent,
+  const data = ["Mon", "Tue", "Wed", "Thu", "Fri"].map(name => ({
+    name, present: 0, absent: 0,
   }));
+  for (const row of rows) {
+    const day = data[row.date.getUTCDay() - 1];
+    day[row.present ? "present" : "absent"] += row._count;
+  }
 
   return (
     <div className="h-full rounded-md border border-[#E7E5E4] bg-white p-4">

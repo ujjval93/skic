@@ -1,15 +1,12 @@
 import { UserButton } from "@clerk/nextjs";
-import { currentUser } from "@clerk/nextjs/server";
+import AccountLabel from "./AccountLabel";
 import Image from "next/image";
 import Link from "next/link";
 import Menu from "./Menu";
 import MobileSidebar from "./MobileSidebar";
 import AnnouncementBell from "./AnnouncementBell";
 
-const Navbar = async () => {
-  const user = await currentUser();
-  const role = user?.publicMetadata?.role as string;
-
+const Navbar = () => {
   return (
     <header className="flex h-16 shrink-0 items-center justify-between border-b border-[#E7E5E4] bg-white px-4 sm:px-6">
       <div className="flex items-center gap-3">
@@ -22,7 +19,7 @@ const Navbar = async () => {
           className="flex items-center gap-2 lg:hidden"
         >
           <Image
-            src="/logo.png"
+            src="/school-logo.png"
             alt="Logo"
             width={28}
             height={28}
@@ -65,16 +62,7 @@ const Navbar = async () => {
 
         <AnnouncementBell />
 
-        <div className="hidden flex-col sm:flex">
-          <span className="text-[13px] font-medium leading-4 text-[#1C1917]">
-            {user?.firstName || user?.username || "Admin"}
-          </span>
-
-          <span className="text-right text-[11px] capitalize text-[#78716C]">
-            {role}
-          </span>
-        </div>
-
+        <AccountLabel />
         <UserButton />
       </div>
     </header>

@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Never commit school registers
+*.xlsx
+*.xls
+*.csv
+skic_student_data.pdf

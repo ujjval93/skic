@@ -1,5 +1,9 @@
 "use client";
 
+import type { Student } from "@prisma/client";
+import type { RelatedData } from "../FormContainer";
+import type { Resolver } from "react-hook-form";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import InputField from "../InputField";
@@ -31,16 +35,16 @@ const StudentForm = ({
   relatedData,
 }: {
   type: "create" | "update";
-  data?: any;
+  data?: Partial<Student>;
   setOpen: Dispatch<SetStateAction<boolean>>;
-  relatedData?: any;
+  relatedData?: RelatedData;
 }) => {
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<StudentSchema>({
-    resolver: zodResolver(studentSchema) as any,
+    resolver: zodResolver(studentSchema) as Resolver<StudentSchema>,
   });
 
   // Store uploaded image URL
@@ -120,6 +124,7 @@ const StudentForm = ({
             <InputField
               label="Username"
               name="username"
+              inputProps={{ readOnly: !!data?.rollNumber }}
               defaultValue={data?.username}
               register={register}
               error={errors?.username}
@@ -134,16 +139,16 @@ const StudentForm = ({
               error={errors?.email}
             />
 
-            <InputField
+            {!data?.rollNumber && <InputField
               label="Password"
               name="password"
               type="password"
               defaultValue={
-                type === "create" ? "" : data?.password
+                ""
               }
               register={register}
               error={errors?.password}
-            />
+            />}
           </div>
         </section>
 
@@ -239,9 +244,10 @@ const StudentForm = ({
 
               <select
                 {...register("sex")}
-                defaultValue={data?.sex || "MALE"}
+                defaultValue={data?.sex ?? ""}
                 className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
+                <option value="">Unknown</option>
                 <option value="MALE">Male</option>
                 <option value="FEMALE">Female</option>
               </select>
@@ -457,7 +463,7 @@ const StudentForm = ({
         {state.error && (
           <div className="mt-5 rounded-lg border border-red-200 bg-red-50 p-3">
             <p className="text-sm text-red-600">
-              {(state as any).message ||
+              {("message" in state && state.message) ||
                 "Something went wrong!"}
             </p>
           </div>

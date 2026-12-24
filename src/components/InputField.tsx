@@ -1,17 +1,17 @@
-import { FieldError } from "react-hook-form";
+import { FieldError, FieldValues, Path, UseFormRegister } from "react-hook-form";
 
-type InputFieldProps = {
+type InputFieldProps<T extends FieldValues> = {
   label: string;
   type?: string;
-  register: any;
-  name: string;
-  defaultValue?: string;
+  register: UseFormRegister<T>;
+  name: Path<T>;
+  defaultValue?: string | number | null;
   error?: FieldError;
   hidden?: boolean;
   inputProps?: React.InputHTMLAttributes<HTMLInputElement>;
 };
 
-const InputField = ({
+const InputField = <T extends FieldValues,>({
   label,
   type = "text",
   register,
@@ -20,7 +20,7 @@ const InputField = ({
   error,
   hidden,
   inputProps,
-}: InputFieldProps) => {
+}: InputFieldProps<T>) => {
   return (
     <div
       className={
@@ -37,7 +37,7 @@ const InputField = ({
         type={type}
         {...register(name)}
         {...inputProps}
-        defaultValue={defaultValue}
+        defaultValue={defaultValue ?? ""}
         className="
           h-10
           w-full

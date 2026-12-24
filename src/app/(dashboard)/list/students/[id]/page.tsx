@@ -1,7 +1,6 @@
 import Announcements from "@/components/Announcements";
 import BigCalendarContainer from "@/components/BigCalendarContainer";
 import FormContainer from "@/components/FormContainer";
-import Performance from "@/components/Performance";
 import StudentAttendanceCard from "@/components/StudentAttendanceCard";
 import prisma from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
@@ -45,7 +44,7 @@ const SingleStudentPage = async ({
           <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-md border border-[#E7E5E4] bg-white p-4 sm:flex-row sm:px-5 sm:py-6">
             <div className="shrink-0 sm:w-1/3">
               <Image
-                src={student.img || "/noAvatar.png"}
+                src={student.img || "/avatar.png"}
                 alt=""
                 width={144}
                 height={144}
@@ -67,12 +66,12 @@ const SingleStudentPage = async ({
               <div className="flex items-center justify-between gap-2 flex-wrap text-xs font-medium">
                 <div className="w-full md:w-1/3 lg:w-full 2xl:w-1/3 flex items-center gap-2">
                   <Image src="/blood.png" alt="" width={14} height={14} />
-                  <span>{student.bloodType}</span>
+                  <span>{student.bloodType || "Unknown"}</span>
                 </div>
                 <div className="w-full md:w-1/3 lg:w-full 2xl:w-1/3 flex items-center gap-2">
                   <Image src="/date.png" alt="" width={14} height={14} />
                   <span>
-                    {new Intl.DateTimeFormat("en-GB").format(student.birthday)}
+                    {student.birthday ? student.birthday.toISOString().slice(0, 10) : "Unknown"}
                   </span>
                 </div>
                 <div className="w-full md:w-1/3 lg:w-full 2xl:w-1/3 flex items-center gap-2">
@@ -192,7 +191,15 @@ const SingleStudentPage = async ({
             </Link>
           </div>
         </div>
-        <Performance />
+        {role === "admin" && student.rollNumber && (
+          <section className="rounded-lg bg-white p-4 text-sm">
+            <h2 className="font-semibold">School register</h2>
+            <p>Roll number · {student.rollNumber}</p>
+            <p>Session · {student.academicYear ?? "Unconfirmed"}</p>
+            <p>Mother · {student.motherName ?? "Unknown"}</p>
+            <p>Father · {student.fatherName ?? "Unknown"}</p>
+          </section>
+        )}
         <Announcements />
       </div>
     </div>

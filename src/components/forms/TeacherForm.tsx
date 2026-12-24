@@ -1,5 +1,9 @@
 "use client";
 
+import type { Teacher } from "@prisma/client";
+import type { RelatedData } from "../FormContainer";
+import type { Resolver } from "react-hook-form";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import InputField from "../InputField";
@@ -28,16 +32,16 @@ const TeacherForm = ({
   relatedData,
 }: {
   type: "create" | "update";
-  data?: any;
+  data?: Partial<Teacher & { subjects?: { id: number }[] }>;
   setOpen: Dispatch<SetStateAction<boolean>>;
-  relatedData?: any;
+  relatedData?: RelatedData;
 }) => {
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<TeacherSchema>({
-    resolver: zodResolver(teacherSchema) as any,
+    resolver: zodResolver(teacherSchema) as Resolver<TeacherSchema>,
   });
 
   // Store only the uploaded image URL
@@ -133,7 +137,7 @@ const TeacherForm = ({
               name="password"
               type="password"
               defaultValue={
-                type === "create" ? "" : data?.password
+                ""
               }
               register={register}
               error={errors?.password}
@@ -247,7 +251,7 @@ const TeacherForm = ({
               <select
                 multiple
                 {...register("subjects")}
-                defaultValue={data?.subjects || []}
+                defaultValue={data?.subjects?.map(s => String(s.id)) ?? []}
                 className="h-40 w-full cursor-pointer rounded-lg border border-slate-300 bg-white p-2 text-sm text-slate-700 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               >
                 {subjects.map(
@@ -404,7 +408,7 @@ const TeacherForm = ({
         {state.error && (
           <div className="mt-5 rounded-lg border border-red-200 bg-red-50 p-3">
             <p className="text-sm text-red-600">
-              {state.message || "Something went wrong!"}
+              {("message" in state && state.message) || "Something went wrong!"}
             </p>
           </div>
         )}

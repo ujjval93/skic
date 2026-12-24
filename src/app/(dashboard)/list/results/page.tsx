@@ -3,25 +3,13 @@ import PageHeading from "@/components/PageHeading";
 import Pagination from "@/components/Pagination";
 import Table from "@/components/Table";
 import TableSearch from "@/components/TableSearch";
-import prisma from "@/lib/prisma";
+import { resultPage, type ResultList } from "@/lib/resultPage";
+import { notFound } from "next/navigation";
 import { ITEM_PER_PAGE } from "@/lib/settings";
-import { Prisma } from "@prisma/client";
+
 import Image from "next/image";
 
 import { auth } from "@clerk/nextjs/server";
-
-type ResultList = {
-  id: number;
-  title: string;
-  studentName: string;
-  studentSurname: string;
-  teacherName: string;
-  teacherSurname: string;
-  score: number;
-  className: string;
-  startTime: Date;
-};
-
 
 const ResultListPage = async ({
   searchParams,
@@ -31,7 +19,8 @@ const ResultListPage = async ({
 
 const { userId, sessionClaims } = await auth();
 const role = (sessionClaims?.metadata as { role?: string })?.role;
-const currentUserId = userId;
+if (!userId || !role) notFound();
+const dateFormat = new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata" });
 
 
 const columns = [
@@ -46,7 +35,6 @@ const columns = [
   {
     header: "Score",
     accessor: "score",
-    className: "hidden md:table-cell",
   },
   {
     header: "Teacher",
@@ -79,14 +67,14 @@ const renderRow = (item: ResultList) => (
     className="border-b border-slate-100 text-sm transition-colors duration-200 hover:bg-slate-50"
   >
     <td className="flex items-center gap-4 p-4">{item.title}</td>
-    <td>{item.studentName + " " + item.studentName}</td>
-    <td className="hidden md:table-cell">{item.score}</td>
+    <td>{item.studentName + " " + item.studentSurname}</td>
+    <td>{item.score}</td>
     <td className="hidden md:table-cell">
       {item.teacherName + " " + item.teacherSurname}
     </td>
     <td className="hidden md:table-cell">{item.className}</td>
     <td className="hidden md:table-cell">
-      {new Intl.DateTimeFormat("en-US").format(item.startTime)}
+      {dateFormat.format(item.startTime)}
     </td>
     <td>
       <div className="flex items-center gap-2">
@@ -101,110 +89,13 @@ const renderRow = (item: ResultList) => (
   </tr>
 );
 
-  const { page, ...queryParams } = await searchParams;
-
-  const p = page ? parseInt(page) : 1;
-
-  // URL PARAMS CONDITION
-
-  const query: Prisma.ResultWhereInput = {};
-
-  if (queryParams) {
-    for (const [key, value] of Object.entries(queryParams)) {
-      if (value !== undefined) {
-        switch (key) {
-          case "studentId":
-            query.studentId = value;
-            break;
-          case "search":
-            query.OR = [
-              { exam: { title: { contains: value, mode: "insensitive" } } },
-              { student: { name: { contains: value, mode: "insensitive" } } },
-            ];
-            break;
-          default:
-            break;
-        }
-      }
-    }
-  }
-
-  // ROLE CONDITIONS
-
-  switch (role) {
-    case "admin":
-      break;
-    case "teacher":
-      query.OR = [
-        { exam: { lesson: { teacherId: currentUserId! } } },
-        { assignment: { lesson: { teacherId: currentUserId! } } },
-      ];
-      break;
-
-    case "student":
-      query.studentId = currentUserId!;
-      break;
-
-    case "parent":
-      query.student = {
-        parentId: currentUserId!,
-      };
-      break;
-    default:
-      break;
-  }
-
-  const [dataRes, count] = await prisma.$transaction([
-    prisma.result.findMany({
-      where: query,
-      include: {
-        student: { select: { name: true, surname: true } },
-        exam: {
-          include: {
-            lesson: {
-              select: {
-                class: { select: { name: true } },
-                teacher: { select: { name: true, surname: true } },
-              },
-            },
-          },
-        },
-        assignment: {
-          include: {
-            lesson: {
-              select: {
-                class: { select: { name: true } },
-                teacher: { select: { name: true, surname: true } },
-              },
-            },
-          },
-        },
-      },
-      take: ITEM_PER_PAGE,
-      skip: ITEM_PER_PAGE * (p - 1),
-    }),
-    prisma.result.count({ where: query }),
-  ]);
-
-  const data = dataRes.map((item) => {
-    const assessment = item.exam || item.assignment;
-
-    if (!assessment) return null;
-
-    const isExam = "startTime" in assessment;
-
-    return {
-      id: item.id,
-      title: assessment.title,
-      studentName: item.student.name,
-      studentSurname: item.student.surname,
-      teacherName: assessment.lesson.teacher.name,
-      teacherSurname: assessment.lesson.teacher.surname,
-      score: item.score,
-      className: assessment.lesson.class.name,
-      startTime: isExam ? assessment.startTime : assessment.startDate,
-    };
-  });
+  const { page, studentId, search } = await searchParams;
+  const requested = Number(page);
+  const p = Number.isInteger(requested) && requested > 0 && requested <= 2147483647 / ITEM_PER_PAGE
+    ? requested : 1;
+  const results = await resultPage({ userId, role, page: p, studentId, search });
+  if (!results) notFound();
+  const { data, count } = results;
 
   return (
     <div className="mx-3 mt-0 flex-1 pb-5 sm:mx-5">

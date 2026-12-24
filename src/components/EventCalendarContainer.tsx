@@ -10,7 +10,7 @@ const EventCalendarContainer = async ({
   const { date } = await searchParams;
   return (
     <div className="rounded-md border border-[#E7E5E4] bg-white p-4">
-      <EventCalendar />
+      <EventCalendar filterEvents />
       <div className="flex items-center justify-between">
         <h2 className="my-4 text-base font-semibold text-[#1C1917]">Events</h2>
         <Image src="/moreDark.png" alt="" width={20} height={20} />

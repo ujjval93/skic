@@ -64,7 +64,7 @@ const StudentListPage = async ({
     >
       <td className="flex items-center gap-4 p-4">
         <Image
-          src={item.img || "/noAvatar.png"}
+          src={item.img || "/avatar.png"}
           alt=""
           width={40}
           height={40}
@@ -119,7 +119,7 @@ const StudentListPage = async ({
             };
             break;
           case "search":
-            query.name = { contains: value, mode: "insensitive" };
+            query.OR = [{ name: { contains: value, mode: "insensitive" } }, { rollNumber: { contains: value } }];
             break;
           default:
             break;
@@ -146,6 +146,8 @@ const StudentListPage = async ({
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <PageHeading title="Students" description="Manage student profiles and class placements." />
         <div className="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto">
+          {role === "admin" && <Link className="whitespace-nowrap text-sm font-semibold text-blue-700" href="/admin/accounts">Student logins</Link>}
+          {role === "admin" && <Link className="whitespace-nowrap text-sm font-semibold text-blue-700" href="/list/students/import">Import Excel</Link>}
           <TableSearch />
           <div className="flex items-center gap-4 self-end">
             <button aria-label="Filter students" className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white transition-colors duration-200 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200">
@@ -156,7 +158,7 @@ const StudentListPage = async ({
             </button>
             {role === "admin" && (
               // <button className="w-8 h-8 flex items-center justify-center rounded-full bg-lamaYellow">
-              //   <Image src="/plus.png" alt="" width={14} height={14} />
+              //   <Image src="/create.png" alt="" width={14} height={14} />
               // </button>
               <FormContainer table="student" type="create" />
             )}

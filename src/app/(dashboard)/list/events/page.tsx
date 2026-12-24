@@ -9,7 +9,7 @@ import { Class, Event, Prisma } from "@prisma/client";
 import Image from "next/image";
 import { auth } from "@clerk/nextjs/server";
 
-type EventList = Event & { class: Class };
+type EventList = Event & { class: Class | null };
 
 const EventListPage = async ({
   searchParams,
