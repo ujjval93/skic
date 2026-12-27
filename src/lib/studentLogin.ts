@@ -1,8 +1,4 @@
-import { randomBytes } from "node:crypto";
-
-export function temporaryPassword() {
-  return randomBytes(18).toString("base64url") + "aA4!";
-}
+import { temporaryPassword } from "./loginDraft";
 
 export function productionAccounts() {
   return process.env.CLERK_SECRET_KEY?.startsWith("sk_live_") &&
@@ -24,9 +20,9 @@ export async function provision(
     requireChange: (id: string) => Promise<unknown>;
     link: (id: string) => Promise<void>;
     remove: (id: string) => Promise<unknown>;
-  }
+  },
+  password = temporaryPassword()
 ) {
-  const password = temporaryPassword();
   const id = await operations.create(password);
   try {
     await operations.requireChange(id);
