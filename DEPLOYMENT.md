@@ -31,12 +31,12 @@ Admissions uses phone and email. Parents, lessons, assignments, results and even
 
 ## Class-wise Excel import
 
-Keep the original .xlsx outside the repository. Use the first worksheet, under 800 KB. Each group starts with a heading such as `Class 10A (2026-2027) - Girls` followed by these seven columns in order.
+Keep the original .xlsx outside the repository. Upload under 800 KB. Only All Classes, All Students or the first worksheet (in that priority) is read. Headers may be reordered. Use Name or Student Name, plus Class or a class heading and Roll No. The importer also accepts Roll No. (Selected Topic), DOB, parent names, Address, Gender and Academic Session. Other columns are ignored. A class value like 1E takes precedence over a plain Class 1 group heading. Example legacy layout:
 
 | SR | Roll No. | D.O.B | Name | Mother Name | Father Name | Address |
 | --- | --- | --- | --- | --- | --- | --- |
 
-Use day/month/year dates and store rolls as text if they have leading zeroes. Verify the register describes the desired cohort before saving. Sessions are recorded only where printed on each heading. The same class label shares one class across years. Mixed groups keep gender blank. Missing or invalid dates stay empty. The full name stays in the name field.
+Use day/month/year dates and store rolls as text if they have leading zeroes. Verify the register describes the desired cohort before saving. Sessions come from the row or heading. Two-digit birth years are interpreted as 20YY and flagged. Blank rolls are skipped unless enabled in the web preview. When enabled, a matching class, session, student and family names and DOB prevent repeat import. Edit existing records for corrections. The same class label shares one class across years. Mixed groups keep gender blank. Missing or invalid dates stay empty. The full name stays in the name field.
 
 After checking the database and applying migrations, sign in as admin and open Students → Import Excel. Preview the file and check flagged row numbers. Confirm to save. The equivalent PowerShell workflow from the project root uses the local .env file.
 

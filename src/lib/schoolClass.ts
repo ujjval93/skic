@@ -13,7 +13,7 @@ export function registerClass(heading: string) {
   if (!match) throw new Error("Invalid class heading");
   const [, base, section] = match;
   const level = classLevel(base);
-  const english = section === "E" || /\bEnglish\b/i.test(heading);
+  const english = section === "E" || /\bEnglish\s+medium\b/i.test(heading);
   if ((english && (level > 10 || (section && section !== "E"))) ||
       (level < 1 && section && section !== "E")) throw new Error("Invalid English class");
   return { level, label: base + (level < 1 ? "" : english ? "E" : section ?? "") };

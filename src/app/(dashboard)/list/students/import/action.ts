@@ -13,10 +13,11 @@ export async function uploadRegister(form: FormData) {
   if (!(file instanceof File) || !file.name.toLowerCase().endsWith(".xlsx") || file.size > 800000)
     return { error: "Select an Excel .xlsx register under 800 KB." };
   const bytes = Buffer.from(await file.arrayBuffer());
-  const digest = createHash("sha256").update(bytes).digest("hex");
+  const includeMissing = form.get("includeMissing") === "on";
+  const digest = createHash("sha256").update(String(includeMissing)).update(bytes).digest("hex");
   const save = form.get("confirm") === digest;
   try {
-    const report = await importRegister(bytes, save);
+    const report = await importRegister(bytes, save, includeMissing);
     if (report.saved) {
       revalidatePath("/list/students");
       revalidatePath("/admin");
