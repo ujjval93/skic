@@ -1,8 +1,6 @@
 import Announcements from "@/components/Announcements";
 import BigCalendarContainer from "@/components/BigCalendarContainer";
-import BigCalendar from "@/components/BigCalender";
 import FormContainer from "@/components/FormContainer";
-import Performance from "@/components/Performance";
 import prisma from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
 import { Teacher } from "@prisma/client";
@@ -27,6 +25,7 @@ const SingleTeacherPage = async ({
     | null = await prisma.teacher.findUnique({
     where: { id },
     include: {
+      subjects: { select: { id: true } },
       _count: {
         select: {
           subjects: true,
@@ -50,7 +49,7 @@ const SingleTeacherPage = async ({
           <div className="flex min-w-0 flex-1 flex-col gap-4 rounded-md border border-[#E7E5E4] bg-white p-4 sm:flex-row sm:px-5 sm:py-6">
             <div className="shrink-0 sm:w-1/3">
               <Image
-                src={teacher.img || "/noAvatar.png"}
+                src={teacher.img || "/avatar.png"}
                 alt=""
                 width={144}
                 height={144}
@@ -200,7 +199,6 @@ const SingleTeacherPage = async ({
             </Link>
           </div>
         </div>
-        <Performance />
         <Announcements />
       </div>
     </div>

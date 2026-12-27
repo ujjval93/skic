@@ -11,9 +11,9 @@ import { auth } from "@clerk/nextjs/server";
 
 type AssignmentList = Assignment & {
   lesson: {
-    subject: Subject;
-    class: Class;
-    teacher: Teacher;
+    subject: Pick<Subject, "name">;
+    class: Pick<Class, "name">;
+    teacher: Pick<Teacher, "name" | "surname">;
   };
 };
 

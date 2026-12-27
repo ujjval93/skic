@@ -1,24 +1,18 @@
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL!,
-});
-
 const prismaClientSingleton = () => {
-  return new PrismaClient({
-    adapter,
+  const limit = Number(process.env.SKIC_DB_POOL_SIZE);
+  const adapter = new PrismaPg({
+    connectionString: process.env.DATABASE_URL!,
+    max: Number.isInteger(limit) && limit > 0 ? limit : 5,
+    connectionTimeoutMillis: 10000,
+    idleTimeoutMillis: 30000,
   });
+  return new PrismaClient({ adapter });
 };
 
-declare const globalThis: {
-  prismaGlobal: ReturnType<typeof prismaClientSingleton>;
-} & typeof global;
-
-const prisma = globalThis.prismaGlobal ?? prismaClientSingleton();
-
+// Share one bounded pool across route bundles in this Node process.
+const shared = globalThis as typeof globalThis & { skicPrisma?: PrismaClient };
+const prisma = shared.skicPrisma ??= prismaClientSingleton();
 export default prisma;
-
-if (process.env.NODE_ENV !== "production") {
-  globalThis.prismaGlobal = prisma;
-}

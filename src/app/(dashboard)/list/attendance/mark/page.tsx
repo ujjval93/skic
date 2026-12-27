@@ -1,7 +1,8 @@
 import AttendanceMarker from "@/components/AttendanceMarker";
+import { markableClassesWhere } from "@/lib/classAccess";
 import PageHeading from "@/components/PageHeading";
 import prisma from "@/lib/prisma";
-import { todayIST } from "@/lib/today";
+import { todayIST, validSchoolDate } from "@/lib/today";
 import { auth } from "@clerk/nextjs/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -18,19 +19,17 @@ const MarkAttendancePage = async ({
   
   const sp = await searchParams;
   const today = todayIST();
-  const date =
-    sp.date && /^\d{4}-\d{2}-\d{2}$/.test(sp.date) && sp.date <= today
-      ? sp.date
-      : today;
+  const date = validSchoolDate(sp.date) ? sp.date : today;
 
   const parsedClass = sp.classId ? parseInt(sp.classId) : NaN;
-  const classId = Number.isNaN(parsedClass) ? undefined : parsedClass;
 
   const classes = await prisma.class.findMany({
+    where: markableClassesWhere(role, userId),
     select: { id: true, name: true },
     orderBy: { name: "asc" },
   });
 
+  const classId = classes.find(c => c.id === parsedClass)?.id;
   let students: {
     id: string;
     name: string;

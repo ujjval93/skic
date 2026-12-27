@@ -1,11 +1,15 @@
 "use client";
 
+import type { Subject } from "@prisma/client";
+import type { RelatedData } from "../FormContainer";
+import type { Resolver } from "react-hook-form";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import InputField from "../InputField";
 import { subjectSchema, SubjectSchema } from "@/lib/formValidationSchemas";
 import { createSubject, updateSubject } from "@/lib/actions";
-import { useFormState } from "react-dom";
+import { useActionState, startTransition } from "react";
 import { Dispatch, SetStateAction, useEffect } from "react";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
@@ -17,21 +21,20 @@ const SubjectForm = ({
   relatedData,
 }: {
   type: "create" | "update";
-  data?: any;
+  data?: Partial<Subject & { teachers?: { id: string }[] }>;
   setOpen: Dispatch<SetStateAction<boolean>>;
-  relatedData?: any;
+  relatedData?: RelatedData;
 }) => {
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<SubjectSchema>({
-    resolver: zodResolver(subjectSchema) as any,
+    resolver: zodResolver(subjectSchema) as Resolver<SubjectSchema>,
   });
 
-  // AFTER REACT 19 IT'LL BE USEACTIONSTATE
 
-  const [state, formAction] = useFormState(
+  const [state, formAction] = useActionState(
     type === "create" ? createSubject : updateSubject,
     {
       success: false,
@@ -40,8 +43,7 @@ const SubjectForm = ({
   );
 
   const onSubmit = handleSubmit((data) => {
-    console.log(data);
-    formAction(data);
+    startTransition(() => formAction(data));
   });
 
   const router = useRouter();
@@ -54,7 +56,7 @@ const SubjectForm = ({
     }
   }, [state, router, type, setOpen]);
 
-  const { teachers } = relatedData;
+  const { teachers = [] } = relatedData ?? {};
 
   return (
     <form className="flex flex-col gap-8" onSubmit={onSubmit}>
@@ -86,7 +88,7 @@ const SubjectForm = ({
             multiple
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             {...register("teachers")}
-            defaultValue={data?.teachers}
+            defaultValue={data?.teachers?.map(t => t.id) ?? []}
           >
             {teachers.map(
               (teacher: { id: string; name: string; surname: string }) => (

@@ -1,3 +1,4 @@
+import { announcementWhere } from "@/lib/announcementFilter";
 import FormContainer from "@/components/FormContainer";
 import PageHeading from "@/components/PageHeading";
 import Pagination from "@/components/Pagination";
@@ -65,7 +66,7 @@ const AnnouncementListPage = async ({
 
   // URL PARAMS CONDITION
 
-  const query: Prisma.AnnouncementWhereInput = {};
+  const query: Prisma.AnnouncementWhereInput = announcementWhere(role, currentUserId ?? "");
 
   if (queryParams) {
     for (const [key, value] of Object.entries(queryParams)) {
@@ -81,29 +82,13 @@ const AnnouncementListPage = async ({
     }
   }
 
-  // ROLE CONDITIONS
-
-  const roleConditions = {
-    teacher: { lessons: { some: { teacherId: currentUserId! } } },
-    student: { students: { some: { id: currentUserId! } } },
-    parent: { students: { some: { parentId: currentUserId! } } },
-  };
-
-  if (role !== "admin") {
-    query.OR = [
-      { classId: null },
-      {
-        class: roleConditions[role as keyof typeof roleConditions] || {},
-      },
-    ];
-  }
-
   const [data, count] = await prisma.$transaction([
     prisma.announcement.findMany({
       where: query,
       include: {
         class: true,
       },
+      orderBy: { id: "desc" },
       take: ITEM_PER_PAGE,
       skip: ITEM_PER_PAGE * (p - 1),
     }),

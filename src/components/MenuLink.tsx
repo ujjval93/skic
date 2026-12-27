@@ -21,6 +21,7 @@ const MenuLink = ({
   return (
     <Link
       href={href}
+      prefetch={false}
       aria-current={active ? "page" : undefined}
       className={`flex items-center gap-3 rounded-md border-l-2 px-3 py-2.5 text-[13px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200 ${
         active

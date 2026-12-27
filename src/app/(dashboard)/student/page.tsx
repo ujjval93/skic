@@ -8,14 +8,12 @@ import { auth } from "@clerk/nextjs/server";
 const StudentPage = async () => {
   const { userId } = await auth();
 
-  const classItem = await prisma.class.findMany({
-    where: {
-      students: { some: { id: userId! } },
-    },
+  if (!userId) return null;
+  const student = await prisma.student.findUnique({
+    where: { id: userId },
+    select: { class: { select: { id: true, name: true } } },
   });
-
-  // Temporary: compare this ID with the Student table in Prisma Studio
-  console.log("Clerk userId:", userId, "| classes found:", classItem.length);
+  const classItem = student?.class;
 
   return (
     <div className="space-y-5 p-4 sm:p-5">
@@ -24,12 +22,12 @@ const StudentPage = async () => {
       {/* LEFT */}
       <div className="w-full xl:w-2/3">
         <div className="h-full rounded-md border border-[#E7E5E4] bg-white p-4">
-          {classItem[0] ? (
+          {classItem ? (
             <>
               <h1 className="text-xl font-semibold text-slate-900">
-                Schedule ({classItem[0].name})
+                Schedule ({classItem.name})
               </h1>
-              <BigCalendarContainer type="classId" id={classItem[0].id} />
+              <BigCalendarContainer type="classId" id={classItem.id} />
             </>
           ) : (
             <>

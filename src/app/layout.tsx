@@ -22,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider>
+    <ClerkProvider taskUrls={{ "reset-password": "/change-password" }}>
       <html lang="en" suppressHydrationWarning>
         <body className={plusJakartaSans.className}>
           {children}

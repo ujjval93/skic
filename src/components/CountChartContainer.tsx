@@ -26,14 +26,14 @@ const CountChartContainer = async () => {
           <div className="h-3 w-3 rounded-full bg-blue-500" />
           <h1 className="font-bold">{boys}</h1>
           <h2 className="text-xs text-slate-500">
-            Boys ({Math.round((boys / (boys + girls)) * 100)}%)
+            Boys ({Math.round((boys / Math.max(1, boys + girls)) * 100)}%)
           </h2>
         </div>
         <div className="flex flex-col gap-1">
           <div className="h-3 w-3 rounded-full bg-purple-500" />
           <h1 className="font-bold">{girls}</h1>
           <h2 className="text-xs text-slate-500">
-            Girls ({Math.round((girls / (boys + girls)) * 100)}%)
+            Girls ({Math.round((girls / Math.max(1, boys + girls)) * 100)}%)
           </h2>
         </div>
       </div>

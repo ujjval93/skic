@@ -1,0 +1,13 @@
+CREATE INDEX "Student_classId_idx" ON "Student" ("classId");
+CREATE INDEX "Student_parentId_idx" ON "Student" ("parentId");
+CREATE INDEX "Attendance_studentId_lessonId_date_idx" ON "Attendance" ("studentId", "lessonId", "date");
+CREATE INDEX "Attendance_lessonId_date_idx" ON "Attendance" ("lessonId", "date");
+CREATE INDEX "Attendance_date_idx" ON "Attendance" ("date");
+CREATE INDEX "Lesson_teacherId_classId_idx" ON "Lesson" ("teacherId", "classId");
+CREATE INDEX "Lesson_classId_idx" ON "Lesson" ("classId");
+CREATE INDEX "Result_studentId_idx" ON "Result" ("studentId");
+CREATE INDEX "Result_examId_idx" ON "Result" ("examId");
+CREATE INDEX "Result_assignmentId_idx" ON "Result" ("assignmentId");
+CREATE INDEX "Announcement_classId_date_idx" ON "Announcement" ("classId", "date");
+CREATE INDEX "Exam_lessonId_idx" ON "Exam" ("lessonId");
+CREATE INDEX "Assignment_lessonId_idx" ON "Assignment" ("lessonId");

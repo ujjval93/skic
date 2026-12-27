@@ -2,13 +2,12 @@ import Announcements from "@/components/Announcements";
 import AttendanceChartContainer from "@/components/AttendanceChartContainer";
 import CountChartContainer from "@/components/CountChartContainer";
 import EventCalendarContainer from "@/components/EventCalendarContainer";
-import FinanceChart from "@/components/FinanceChart";
 import UserCard from "@/components/UserCard";
 
 const AdminPage = ({
   searchParams,
 }: {
-  searchParams: { [keys: string]: string | undefined };
+  searchParams: Promise<{ [keys: string]: string | undefined }>;
 }) => {
   return (
     <div className="space-y-5 p-4 sm:p-5">
@@ -38,10 +37,6 @@ const AdminPage = ({
           <div className="h-112.5 w-full min-w-0 lg:w-2/3">
             <AttendanceChartContainer />
           </div>
-        </div>
-        {/* BOTTOM CHART */}
-        <div className="h-125 w-full min-w-0">
-          <FinanceChart />
         </div>
       </div>
       {/* RIGHT */}

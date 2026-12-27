@@ -20,8 +20,12 @@ export default clerkMiddleware(async (auth, req) => {
         : "/sign-in";
 
       // User is not logged in, or has no role
-      if (!userId || !role) {
+      if (!userId) {
         return NextResponse.redirect(new URL(loginPath, req.url));
+      }
+
+      if (!role || !["admin", "teacher", "parent", "student"].includes(role)) {
+        return new NextResponse("Contact the school to activate your account.", { status: 403 });
       }
 
       // User doesn't have permission: send them to their own dashboard
