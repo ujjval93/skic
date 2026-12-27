@@ -52,12 +52,12 @@ export default function Accounts({ rows, enabled }: { rows: Row[]; enabled: bool
       {draft && <fieldset disabled={busy} className="space-y-3 rounded-xl border bg-white p-4">
         <h2 className="font-semibold">Review temporary passwords</h2>
         <p>Students must change these at first sign-in. Use a different password for each student.
-          Use 12–64 characters with uppercase, lowercase and numbers. Avoid spaces, SKIC, password and long digit sequences.</p>
+          Enter exactly 8 digits. Leading zeros count.</p>
         {draft.mode === "reset" && <p role="alert">Resetting signs this student out on all devices.</p>}
         {draft.usernames.map((username, i) => <div key={username} className="flex flex-wrap items-center gap-2">
           <label htmlFor={"draft-" + i} className="font-medium">{username}</label>
           <input id={"draft-" + i} type={show ? "text" : "password"} autoComplete="new-password"
-            autoCapitalize="none" spellCheck={false} maxLength={64}
+            autoCapitalize="none" spellCheck={false} inputMode="numeric" maxLength={8}
             className="min-w-0 rounded border p-2 font-mono" value={draft.passwords[i]}
             onChange={e => edit(i, e.target.value)} />
           <button type="button" className="text-blue-700" onClick={() => edit(i, temporaryPassword())}>Regenerate</button>
