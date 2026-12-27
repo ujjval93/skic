@@ -10,15 +10,15 @@ export function productionAccounts() {
     process.env.SKIC_STUDENT_ACCOUNTS === "enabled";
 }
 
-export function validBatch(rolls: string[], mode: string) {
-  return Array.isArray(rolls) && rolls.length > 0 && rolls.length <= 10 &&
-    (mode === "create" || (mode === "reset" && rolls.length === 1)) &&
-    rolls.every(r => typeof r === "string" && /^\d{4,12}$/.test(r)) &&
-    new Set(rolls).size === rolls.length;
+export function validBatch(usernames: string[], mode: string) {
+  return Array.isArray(usernames) && usernames.length > 0 && usernames.length <= 10 &&
+    (mode === "create" || (mode === "reset" && usernames.length === 1)) &&
+    usernames.every(r => typeof r === "string" && /^(?:\d{1,12}|skic\d{6,9})$/.test(r)) &&
+    new Set(usernames).size === usernames.length;
 }
 
 export async function provision(
-  roll: string,
+  username: string,
   operations: {
     create: (password: string) => Promise<string>;
     requireChange: (id: string) => Promise<unknown>;
@@ -31,7 +31,7 @@ export async function provision(
   try {
     await operations.requireChange(id);
     await operations.link(id);
-    return { roll, password };
+    return { username, password };
   } catch (error) {
     await operations.remove(id);
     throw error;

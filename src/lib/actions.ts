@@ -1,5 +1,6 @@
 "use server";
 
+import { allocateUsernames } from "./studentIdentity";
 import * as schemas from "./formValidationSchemas";
 import {
   AnnouncementSchema,
@@ -300,9 +301,10 @@ export const createStudent = async (
       return { success: false, error: true, message: "Class is full." };
     }
 
+    const [username] = await allocateUsernames(prisma, 1);
     const client = await clerkClient();
     const user = await client.users.createUser({
-      username: data.username,
+      username,
       password: data.password,
       firstName: data.name,
       lastName: data.surname,
@@ -314,7 +316,9 @@ export const createStudent = async (
       await prisma.student.create({
         data: {
           id: user.id,
-          username: data.username,
+          username,
+          rollNumber: data.rollNumber || null,
+          academicYear: data.academicYear || null,
           name: data.name,
           surname: data.surname,
           email: data.email || null,
@@ -324,7 +328,7 @@ export const createStudent = async (
           bloodType: data.bloodType,
           sex: data.sex,
           birthday: data.birthday,
-          gradeId: data.gradeId,
+          gradeId: classItem.gradeId,
           classId: data.classId,
           parentId: data.parentId,
         },
@@ -350,12 +354,14 @@ export const updateStudent = async (
   data = parsed.data;
   if (!data.id) return invalid;
   const current = await prisma.student.findUnique({
-    where: { id: data.id }, select: { rollNumber: true },
+    where: { id: data.id }, select: { registerKey: true },
   });
-  if (!current || (current.rollNumber && (data.username !== current.rollNumber || data.password))) return invalid;
+  if (!current || (current.registerKey && data.password)) return invalid;
   try {
-    if (!current.rollNumber) await (await clerkClient()).users.updateUser(data.id, {
-      username: data.username,
+    const target = await prisma.class.findUniqueOrThrow({
+      where: { id: data.classId }, select: { gradeId: true },
+    });
+    if (!current.registerKey) await (await clerkClient()).users.updateUser(data.id, {
       ...(data.password !== "" && { password: data.password }),
       firstName: data.name,
       lastName: data.surname,
@@ -366,7 +372,8 @@ export const updateStudent = async (
         id: data.id,
       },
       data: {
-        username: data.username,
+        rollNumber: data.rollNumber === undefined ? undefined : data.rollNumber || null,
+        academicYear: data.academicYear === undefined ? undefined : data.academicYear || null,
         name: data.name,
         surname: data.surname,
         email: data.email || null,
@@ -376,14 +383,14 @@ export const updateStudent = async (
         bloodType: data.bloodType,
         sex: data.sex,
         birthday: data.birthday,
-        gradeId: data.gradeId,
+        gradeId: target.gradeId,
         classId: data.classId,
         parentId: data.parentId,
       },
     });
     return { success: true, error: false };
   } catch {
-    return { success: false, error: true, message: "Unable to save. Check account and school details." };
+    return { success: false, error: true, message: "Unable to save. Check the roll number, class, session and account details." };
   }
 };
 

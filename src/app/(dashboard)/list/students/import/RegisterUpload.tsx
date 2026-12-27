@@ -13,7 +13,7 @@ export default function RegisterUpload() {
     <main className="mx-auto max-w-3xl space-y-5 p-6 text-sm text-slate-800">
       <Link href="/list/students" className="text-blue-700">← Students</Link>
       <h1 className="text-2xl font-bold">Import school register</h1>
-      <p>Choose the class-wise Excel register. Check the academic years and class sections before saving. Existing roll numbers and usernames are skipped.</p>
+      <p>New admissions only. To promote a returning student, edit their existing profile. Uploading a new session here can create a second account record. Original and current class, session and roll matches are skipped.</p>
       <form className="space-y-4 rounded-xl border bg-white p-5" onSubmit={async event => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);

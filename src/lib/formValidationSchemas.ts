@@ -88,10 +88,9 @@ export type TeacherSchema = z.infer<typeof teacherSchema>;
 
 export const studentSchema = z.object({
   id: z.string().optional(),
-  username: z
-    .string()
-    .min(3, { message: "Username must be at least 3 characters long!" })
-    .max(20, { message: "Username must be at most 20 characters long!" }),
+  rollNumber: z.string().trim().regex(/^\d{0,12}$/, "Use up to 12 digits").nullish(),
+  academicYear: z.string().trim().refine(v => !v || (/^\d{4}-\d{4}$/.test(v) &&
+    Number(v.slice(5)) === Number(v.slice(0, 4)) + 1), "Use a session like 2026-2027").nullish(),
   password: z
     .string()
     .min(8, { message: "Password must be at least 8 characters long!" })
@@ -110,7 +109,6 @@ export const studentSchema = z.object({
   bloodType: z.string().transform(v => v || null).nullable(),
   birthday: z.union([z.literal("").transform(() => null), z.coerce.date()]).nullable(),
   sex: z.enum(["MALE", "FEMALE", ""]).transform(v => v || null).nullable(),
-  gradeId: z.coerce.number().min(1, { message: "Grade is required!" }),
   classId: z.coerce.number().min(1, { message: "Class is required!" }),
   parentId: z.string().transform(v => v || null).nullable(),
 });

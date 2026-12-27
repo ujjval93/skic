@@ -1,8 +1,10 @@
+import { registerKey } from "../src/lib/studentIdentity";
+import { studentSchema } from "../src/lib/formValidationSchemas";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { validBatch, provision, productionAccounts } from "../src/lib/studentLogin";
 
-test("reject duplicates, non-numeric rolls, empty batches and multi-user resets", () => {
+test("reject duplicates, invalid usernames, empty batches and multi-user resets", () => {
   assert.ok(validBatch(["0001", "0002"], "create"));
   assert.ok(validBatch(["0001"], "reset"));
   for (const rolls of [[], ["0001", "0001"], ["admin"], Array.from({ length: 11 }, (_, i) => String(1000 + i))])
@@ -38,4 +40,31 @@ test("remove only the newly created identity if linking fails", async () => {
     remove: async id => removed.push(id),
   }));
   assert.deepEqual(removed, ["new-user"]);
+});
+
+test("both original numeric and permanent SKIC usernames work for issue and reset", () => {
+  for (const username of ["1457001", "skic000001", "skic1000000"]) {
+    assert.ok(validBatch([username], "create"));
+    assert.ok(validBatch([username], "reset"));
+  }
+  assert.equal(validBatch(["skic01"], "reset"), false);
+});
+
+test("promotion accepts a new placement but strips identity changes", () => {
+  const data = {
+    id: "register_skic000001", username: "skic000002", registerKey: "new",
+    classId: 2, rollNumber: "001", academicYear: "2027-2028",
+    name: "Test", surname: "", address: "", bloodType: null, sex: null, birthday: null, parentId: null,
+  };
+  const updated = studentSchema.parse(data);
+  assert.equal(updated.rollNumber, "001");
+  assert.equal(updated.id, data.id);
+  assert.ok(!("username" in updated || "registerKey" in updated));
+  assert.ok(!studentSchema.safeParse({ ...data, academicYear: "2027-2026" }).success);
+});
+
+test("same roll can be reused across classes and sessions", () => {
+  const slots = [registerKey("1", null, "001"), registerKey("2", null, "001"),
+    registerKey("1", "2026-2027", "001"), registerKey("1", "2027-2028", "001")];
+  assert.equal(new Set(slots).size, 4);
 });

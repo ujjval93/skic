@@ -1,3 +1,4 @@
+import { registerKey } from "./studentIdentity";
 import readExcel from "read-excel-file/node";
 
 type Group = { level: number; label: string; year: string | null; sex: "MALE" | "FEMALE" | null };
@@ -20,7 +21,7 @@ export async function readRegister(buffer: Buffer) {
   if (buffer.length > 800000) throw new Error("File too large");
   const rows = await readExcel(buffer);
   const candidates: Entry[] = [];
-  const counts = new Map<string, number>();
+  const counts = new Map<string, number[]>();
   const issues: Record<string, number[]> = {};
   function note(reason: string, row: number) {
     (issues[reason] ??= []).push(row);
@@ -50,7 +51,9 @@ export async function readRegister(buffer: Buffer) {
     if (!roll && !/^\d+$/.test(first) && !name) continue;
     if (!group || !header) throw new Error("Missing header");
     if (!/^\d{1,12}$/.test(roll)) { note("Invalid roll number", row); continue; }
-    counts.set(roll, (counts.get(roll) ?? 0) + 1);
+    const key = registerKey(group.label, group.year, roll);
+    if (!counts.has(key)) counts.set(key, []);
+    counts.get(key)!.push(row);
     if (!name) { note([dob, mother, father, address].some(Boolean) ? "Missing name" : "Blank", row); continue; }
     const birthday = parseDate(cells[2]);
     if (!birthday) note(dob ? "Check date" : "Missing date", row);
@@ -59,10 +62,10 @@ export async function readRegister(buffer: Buffer) {
     if (!mother || !father || !address) note("Incomplete family or address", row);
     candidates.push({ ...group, row, roll, name, mother, father, address, birthday });
   }
-  rows.forEach((cells, i) => {
-    if ((counts.get(String(cells[1] ?? "").trim()) ?? 0) > 1) note("Duplicate roll", i + 1);
-  });
-  const entries = candidates.filter(s => counts.get(s.roll) === 1);
+  for (const rows of counts.values()) {
+    if (rows.length > 1) rows.forEach(row => note("Duplicate roll", row));
+  }
+  const entries = candidates.filter(s => counts.get(registerKey(s.label, s.year, s.roll))?.length === 1);
   if (!counts.size) throw new Error("No register rows");
-  return { entries, issues, total: [...counts.values()].reduce((a, b) => a + b, 0) };
+  return { entries, issues, total: [...counts.values()].reduce((a, b) => a + b.length, 0) };
 }

@@ -63,13 +63,10 @@ const lookup = cache(async (table: FormContainerProps["table"]) => {
     }
 
     case "student": {
-      const studentGrades = await prisma.grade.findMany({
-        select: { id: true, level: true },
-      });
       const studentClasses = await prisma.class.findMany({
         select: { id: true, name: true, capacity: true, _count: { select: { students: true } } },
       });
-      relatedData = { classes: studentClasses, grades: studentGrades };
+      relatedData = { classes: studentClasses };
       break;
     }
 

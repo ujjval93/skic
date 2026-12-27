@@ -28,7 +28,7 @@ const StudentListPage = async ({
       accessor: "info",
     },
     {
-      header: "Student ID",
+      header: "Username",
       accessor: "studentId",
       className: "hidden md:table-cell",
     },
@@ -72,11 +72,12 @@ const StudentListPage = async ({
         />
         <div className="flex flex-col">
           <h3 className="font-semibold">{item.name}</h3>
-          <p className="text-xs text-slate-500">{item.class.name}</p>
+          <p className="text-xs text-slate-500">{item.class.name}{item.rollNumber && " · Roll " + item.rollNumber}</p>
+          <span className="text-xs md:hidden">{item.username}</span>
         </div>
       </td>
       <td className="hidden md:table-cell">{item.username}</td>
-      <td className="hidden md:table-cell">{item.class.name[0]}</td>
+      <td className="hidden md:table-cell">{parseInt(item.class.name) || item.class.name}</td>
       <td className="hidden md:table-cell">{item.phone}</td>
       <td className="hidden md:table-cell">{item.address}</td>
       <td>
@@ -119,7 +120,7 @@ const StudentListPage = async ({
             };
             break;
           case "search":
-            query.OR = [{ name: { contains: value, mode: "insensitive" } }, { rollNumber: { contains: value } }];
+            query.OR = [{ username: { contains: value, mode: "insensitive" } }, { name: { contains: value, mode: "insensitive" } }, { rollNumber: { contains: value } }];
             break;
           default:
             break;

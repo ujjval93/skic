@@ -111,7 +111,7 @@ const SingleStudentPage = async ({
               />
               <div className="">
                 <h1 className="text-xl font-semibold text-slate-900">
-                  {student.class.name.charAt(0)}th
+                  {parseInt(student.class.name) || student.class.name}th
                 </h1>
                 <span className="text-sm text-slate-500">Grade</span>
               </div>
@@ -191,10 +191,11 @@ const SingleStudentPage = async ({
             </Link>
           </div>
         </div>
-        {role === "admin" && student.rollNumber && (
+        {role === "admin" && (
           <section className="rounded-lg bg-white p-4 text-sm">
             <h2 className="font-semibold">School register</h2>
-            <p>Roll number · {student.rollNumber}</p>
+            <p>Permanent username · {student.username}</p>
+            <p>Roll number · {student.rollNumber ?? "Unassigned"}</p>
             <p>Session · {student.academicYear ?? "Unconfirmed"}</p>
             <p>Mother · {student.motherName ?? "Unknown"}</p>
             <p>Father · {student.fatherName ?? "Unknown"}</p>

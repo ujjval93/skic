@@ -1,16 +1,20 @@
+import { registerKey, allocateUsernames } from "./studentIdentity";
 import { readRegister } from "./register";
 import prisma from "./prisma";
 
 export async function importRegister(file: Buffer, save: boolean) {
   const { entries, total, issues } = await readRegister(file);
   const rolls = entries.map(s => s.roll);
+  const keys = entries.map(s => registerKey(s.label, s.year, s.roll));
   return prisma.$transaction(async tx => {
     const existing = await tx.student.findMany({
-      where: { OR: [{ rollNumber: { in: rolls } }, { username: { in: rolls } }] },
-      select: { rollNumber: true, username: true },
+      where: { OR: [{ rollNumber: { in: rolls } }, { registerKey: { in: keys } }] },
+      select: { rollNumber: true, registerKey: true, academicYear: true, class: { select: { name: true } } },
     });
-    const taken = new Set(existing.flatMap(s => [s.rollNumber, s.username]));
-    const fresh = entries.filter(s => !taken.has(s.roll));
+    const taken = new Set(existing.flatMap(s => [
+      s.registerKey, s.rollNumber && registerKey(s.class.name, s.academicYear, s.rollNumber),
+    ]));
+    const fresh = entries.filter((_, i) => !taken.has(keys[i]));
     const groups = new Map<string, number>();
     for (const s of fresh) groups.set(s.label, (groups.get(s.label) ?? 0) + 1);
     const classes = await tx.class.findMany({
@@ -32,10 +36,12 @@ export async function importRegister(file: Buffer, save: boolean) {
       })), skipDuplicates: true,
     });
     const byName = new Map((await tx.class.findMany()).map(c => [c.name, c]));
-    const inserted = await tx.student.createMany({ data: fresh.map(s => {
+    const usernames = await allocateUsernames(tx, fresh.length);
+    const inserted = await tx.student.createMany({ data: fresh.map((s, i) => {
       const group = byName.get(s.label)!;
       return {
-        id: "register_" + s.roll, username: s.roll, rollNumber: s.roll,
+        id: "register_" + usernames[i], username: usernames[i], rollNumber: s.roll,
+        registerKey: registerKey(s.label, s.year, s.roll),
         name: s.name, surname: "", academicYear: s.year,
         motherName: s.mother || null, fatherName: s.father || null,
         birthday: s.birthday, address: s.address, sex: s.sex,

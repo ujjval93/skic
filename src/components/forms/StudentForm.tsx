@@ -85,7 +85,6 @@ const StudentForm = ({
   }, [state, router, type, setOpen]);
 
   const {
-    grades = [],
     classes = [],
   } = relatedData || {};
 
@@ -121,14 +120,15 @@ const StudentForm = ({
           </div>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            <InputField
-              label="Username"
-              name="username"
-              inputProps={{ readOnly: !!data?.rollNumber }}
-              defaultValue={data?.username}
-              register={register}
-              error={errors?.username}
-            />
+            <div className="text-sm">
+              <p className="mb-2 text-slate-600">Permanent username</p>
+              <strong>{data?.username ?? "Assigned on admission"}</strong>
+            </div>
+            <InputField label="Current roll number" name="rollNumber" register={register}
+              defaultValue={data?.rollNumber} error={errors.rollNumber} />
+            <InputField label="Academic session" name="academicYear" register={register}
+              inputProps={{ placeholder: "2026-2027" }}
+              defaultValue={data?.academicYear} error={errors.academicYear} />
 
             <InputField
               label="Email"
@@ -139,7 +139,7 @@ const StudentForm = ({
               error={errors?.email}
             />
 
-            {!data?.rollNumber && <InputField
+            {!data?.registerKey && <InputField
               label="Password"
               name="password"
               type="password"
@@ -259,43 +259,10 @@ const StudentForm = ({
               )}
             </div>
 
-            {/*  GRADE  */}
-            <div className="flex w-full flex-col gap-2">
-              <label className="text-sm font-medium text-slate-600">
-                Grade
-              </label>
-
-              <select
-                {...register("gradeId")}
-                defaultValue={data?.gradeId}
-                className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-700 outline-none transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              >
-                {grades.map(
-                  (grade: {
-                    id: number;
-                    level: number;
-                  }) => (
-                    <option
-                      value={grade.id}
-                      key={grade.id}
-                    >
-                      Grade {grade.level}
-                    </option>
-                  )
-                )}
-              </select>
-
-              {errors.gradeId?.message && (
-                <p className="text-sm text-red-600">
-                  {errors.gradeId.message.toString()}
-                </p>
-              )}
-            </div>
-
             {/*  CLASS  */}
             <div className="flex w-full flex-col gap-2">
               <label className="text-sm font-medium text-slate-600">
-                Class
+                Class (sets grade)
               </label>
 
               <select

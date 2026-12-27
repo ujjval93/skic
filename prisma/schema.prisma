@@ -12,7 +12,9 @@ model Admin {
 }
 
 model Student {
-  rollNumber   String? @unique
+  rollNumber   String?
+  registerKey  String? @unique
+  @@unique([classId, academicYear, rollNumber])
   motherName   String?
   fatherName   String?
   academicYear String?

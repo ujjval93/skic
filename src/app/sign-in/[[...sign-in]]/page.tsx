@@ -251,7 +251,7 @@ const LoginPage = () => {
                 htmlFor="identifier"
                 className="mb-2 block text-sm font-medium text-slate-600"
               >
-                {selectedRole === "student" ? "Roll number or username" : "Username"}
+                {selectedRole === "student" ? "Permanent username" : "Username"}
               </label>
 
               <input
@@ -262,7 +262,7 @@ const LoginPage = () => {
                 onChange={(e) =>
                   setIdentifier(e.target.value)
                 }
-                placeholder={selectedRole === "student" ? "Enter your roll number" : "Enter your username"}
+                placeholder={selectedRole === "student" ? "Enter your permanent username" : "Enter your username"}
                 autoComplete="username"
                 className="
                   w-full
