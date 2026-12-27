@@ -1,3 +1,4 @@
+import { classLevel } from "./schoolClass";
 import { registerKey, allocateUsernames } from "./studentIdentity";
 import { readRegister } from "./register";
 import prisma from "./prisma";
@@ -21,7 +22,7 @@ export async function importRegister(file: Buffer, save: boolean) {
       where: { name: { in: [...groups.keys()] } },
       include: { grade: true, _count: { select: { students: true } } },
     });
-    const blocked = classes.filter(c => c.grade.level !== parseInt(c.name) ||
+    const blocked = classes.filter(c => c.grade.level !== classLevel(c.name) ||
       c._count.students + (groups.get(c.name) ?? 0) > c.capacity).map(c => c.name);
     const result = { total, issues, blocked, existing: entries.length - fresh.length,
       groups: Object.fromEntries(groups), ready: fresh.length, saved: 0 };
@@ -32,7 +33,7 @@ export async function importRegister(file: Buffer, save: boolean) {
     const grades = await tx.grade.findMany({ where: { level: { in: levels } } });
     await tx.class.createMany({
       data: [...groups].map(([name, capacity]) => ({
-        name, capacity, gradeId: grades.find(g => g.level === parseInt(name))!.id,
+        name, capacity, gradeId: grades.find(g => g.level === classLevel(name))!.id,
       })), skipDuplicates: true,
     });
     const byName = new Map((await tx.class.findMany()).map(c => [c.name, c]));

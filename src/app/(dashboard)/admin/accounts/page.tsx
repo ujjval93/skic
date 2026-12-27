@@ -9,7 +9,7 @@ export default async function AccountPage() {
   const { userId, sessionClaims } = await auth();
   if (!userId || (sessionClaims?.metadata as { role?: string })?.role !== "admin") notFound();
   const students = await prisma.student.findMany({
-    where: { registerKey: { not: null } }, orderBy: { rollNumber: "asc" },
+    where: { registerKey: { not: null } }, orderBy: { username: "asc" },
     select: { username: true, rollNumber: true, id: true, class: { select: { name: true } } },
   });
   return (

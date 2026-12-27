@@ -13,7 +13,7 @@ export function productionAccounts() {
 export function validBatch(usernames: string[], mode: string) {
   return Array.isArray(usernames) && usernames.length > 0 && usernames.length <= 10 &&
     (mode === "create" || (mode === "reset" && usernames.length === 1)) &&
-    usernames.every(r => typeof r === "string" && /^(?:\d{1,12}|skic\d{6,9})$/.test(r)) &&
+    usernames.every(r => typeof r === "string" && /^(?:\d{1,12}|skic\d{4,9})$/.test(r)) &&
     new Set(usernames).size === usernames.length;
 }
 

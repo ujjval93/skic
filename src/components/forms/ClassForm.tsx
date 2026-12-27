@@ -1,5 +1,6 @@
 "use client";
 
+import { gradeLabel } from "@/lib/schoolClass";
 import type { Class } from "@prisma/client";
 import type { RelatedData } from "../FormContainer";
 import type { Resolver } from "react-hook-form";
@@ -131,7 +132,7 @@ const ClassForm = ({
                 value={grade.id}
                 key={grade.id}
               >
-                {grade.level}
+                {gradeLabel(grade.level)}
               </option>
             ))}
           </select>

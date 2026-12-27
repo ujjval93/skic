@@ -10,5 +10,5 @@ export async function allocateUsernames(db: Pick<Prisma.TransactionClient, "$que
   const ids = await db.$queryRaw<{ n: bigint }[]>`
     SELECT nextval('student_login_seq') AS n FROM generate_series(1, ${count}::int)
   `;
-  return ids.map(({ n }) => "skic" + String(n).padStart(6, "0"));
+  return ids.map(({ n }) => "skic" + String(n).padStart(4, "0"));
 }

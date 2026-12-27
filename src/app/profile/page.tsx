@@ -1,3 +1,4 @@
+import { gradeLabel } from "@/lib/schoolClass";
 import prisma from "@/lib/prisma";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
@@ -44,14 +45,14 @@ const ProfilePage = async () => {
       img = s.img;
       chips = [
         s.class?.name ? `Class ${s.class.name}` : "",
-        s.grade ? `Grade ${s.grade.level}` : "",
+        s.grade ? `Grade ${gradeLabel(s.grade.level)}` : "",
       ].filter(Boolean);
       sections = [
         {
           title: "School information",
           fields: [
             { label: "Class", value: s.class?.name },
-            { label: "Grade", value: s.grade?.level },
+            { label: "Grade", value: s.grade ? gradeLabel(s.grade.level) : null },
             { label: "Class Teacher", value: fullName(s.class?.supervisor) },
             { label: "Permanent username", value: s.username },
             { label: "Current roll number", value: s.rollNumber },

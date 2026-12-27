@@ -111,7 +111,7 @@ const SingleStudentPage = async ({
               />
               <div className="">
                 <h1 className="text-xl font-semibold text-slate-900">
-                  {parseInt(student.class.name) || student.class.name}th
+                  {parseInt(student.class.name) || student.class.name}
                 </h1>
                 <span className="text-sm text-slate-500">Grade</span>
               </div>

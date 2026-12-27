@@ -1,3 +1,4 @@
+import { registerClass } from "./schoolClass";
 import { registerKey } from "./studentIdentity";
 import readExcel from "read-excel-file/node";
 
@@ -32,11 +33,10 @@ export async function readRegister(buffer: Buffer) {
     const row = index + 1;
     const [first, roll, dob, name, mother, father, address] =
       Array.from({ length: 7 }, (_, i) => String(cells[i] ?? "").trim());
-    if (/^Class\s/i.test(first)) {
-      const match = first.match(/^Class\s+(1[0-2]|[1-9])([A-Z]?)\b/i);
-      if (!match) throw new Error("Invalid class heading");
+    if (/^(?:Class\s|(?:LKG|UKG)\b)/i.test(first)) {
+      const placement = registerClass(first);
       const girls = /\bgirls\b/i.test(first), boys = /\bboys\b/i.test(first);
-      group = { level: Number(match[1]), label: match[1] + match[2].toUpperCase(),
+      group = { ...placement,
         year: first.match(/\d{4}-\d{4}/)?.[0] ?? null,
         sex: girls === boys ? null : girls ? "FEMALE" : "MALE" };
       header = false;

@@ -55,7 +55,9 @@ npm run register -- "$file" --save
 
 The check reads only the workbook. Preview checks the database without writing. Save creates missing grades and classes, with new class capacity set to the number imported. Review capacities before future enrolments. Use this import for new admissions only. Original import slots and current placements are checked by session, class and roll. Duplicate rolls within one class and session are excluded. Unknown sessions share one slot per class and roll. Errors roll back the batch.
 
-Back up PostgreSQL and apply migrations before starting the updated app. Existing usernames (including numeric ones) stay unchanged. New admissions receive permanent usernames such as `skic000001`. The sequence can have gaps.
+Back up PostgreSQL and apply migrations before starting the updated app. Pause imports and account creation while migrating. Pending numeric register logins and old zero-prefixed six-digit placeholders receive IDs in grade, class and numeric roll order. Already linked Clerk accounts retain their usernames. New admissions in both media share one sequence starting at `skic0001` on a fresh installation. The sequence can have gaps.
+
+Use Class LKG, Class UKG, Class 1E through Class 10E for English workbooks. Include the session on each heading. Plain numeric classes remain Hindi medium. LKG and UKG use grade levels -1 and 0 internally. The migration adds missing English classes with capacity 100 each. Adjust these in Classes before importing.
 
 For promotion, open Students → student details → Edit. Update class, session (YYYY-YYYY) and current roll. The grade follows the class. Keep the original record and login. Never reimport returning students as new admissions or delete and recreate their profiles. A different session or class can create a duplicate student. This edit replaces the current placement and does not archive a class history.
 

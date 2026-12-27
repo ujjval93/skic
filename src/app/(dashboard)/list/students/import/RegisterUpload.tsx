@@ -14,6 +14,9 @@ export default function RegisterUpload() {
       <Link href="/list/students" className="text-blue-700">← Students</Link>
       <h1 className="text-2xl font-bold">Import school register</h1>
       <p>New admissions only. To promote a returning student, edit their existing profile. Uploading a new session here can create a second account record. Original and current class, session and roll matches are skipped.</p>
+      <p>English medium headings: Class LKG, Class UKG, Class 1E through Class 10E.
+        Include the session, e.g. Class 2E 2026-2027. Check the preview before saving.
+        Plain numbers such as Class 2 refer to Hindi medium.</p>
       <form className="space-y-4 rounded-xl border bg-white p-5" onSubmit={async event => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);

@@ -43,7 +43,7 @@ test("remove only the newly created identity if linking fails", async () => {
 });
 
 test("both original numeric and permanent SKIC usernames work for issue and reset", () => {
-  for (const username of ["1457001", "skic000001", "skic1000000"]) {
+  for (const username of ["1457001", "skic0001", "skic10000", "skic000001", "skic1000000"]) {
     assert.ok(validBatch([username], "create"));
     assert.ok(validBatch([username], "reset"));
   }
