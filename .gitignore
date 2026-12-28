@@ -45,3 +45,6 @@ next-env.d.ts
 *.xls
 *.csv
 skic_student_data.pdf
+
+# Unpublished faculty portraits for local review
+/public/faculty-local/

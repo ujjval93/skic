@@ -92,15 +92,15 @@ export default function FacultyDirectory({ principal, teachers, demo }: {
             </button>
           </div>}
         </div>
-        {demo && <p className="sample-note">Local preview · Sample profiles and qualifications follow the principal.</p>}
+        {demo && <p className="sample-note">Local preview · Numbered photos are awaiting names and qualifications.</p>}
         <div id="faculty-directory">
           {expanded && <div className="faculty-search">
-            <label><Search size={18}/><input type="search" aria-label="Search teachers" placeholder="Name or subject"
+            <label><Search size={18}/><input type="search" aria-label="Search teachers" placeholder={demo ? "Name or photo number" : "Name or subject"}
               value={query} onChange={e => setQuery(e.target.value)} /></label>
-            <select aria-label="Filter by subject" value={subject} onChange={e => setSubject(e.target.value)}>
+            {subjects.length > 0 && <select aria-label="Filter by subject" value={subject} onChange={e => setSubject(e.target.value)}>
               <option value="">All subjects</option>
               {subjects.map(s => <option key={s}>{s}</option>)}
-            </select>
+            </select>}
             <span role="status">{visible.length} {visible.length === 1 ? "profile" : "profiles"}</span>
             {(query || subject) && <button type="button" onClick={() => {setQuery(""); setSubject("");}}>Clear filters</button>}
           </div>}

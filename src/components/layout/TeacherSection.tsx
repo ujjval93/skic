@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import FacultyDirectory from "./FacultyDirectory";
 import Image from "next/image";
 import { UserRound } from "lucide-react";
@@ -63,19 +65,21 @@ export default function TeacherSection() {
   const teachers: Person[] = publishedTeachers();
   const principal = teachers.find(p => p.name.toLowerCase() === "arti yadav");
   const faculty = teachers.filter(p => p !== principal);
-  const demo = preview && !faculty.length;
-  if (demo) {
-    const subjects = ["Mathematics", "English", "Science", "Hindi", "Social Science", "Computer Science"];
-    subjects.forEach((subject, i) => faculty.push({
-      name: "Teacher " + (i + 1), subject, designation: "Teacher",
-      qualification: ["M.Sc., B.Ed.", "M.A., B.Ed.", "M.Sc., B.Ed.", "M.A., B.Ed.", "M.A., B.Ed.", "MCA"][i]
-    }));
+  const portraits: Person[] = [];
+  if (preview) {
+    for (let index = 1; index <= 7; index++) {
+      const id = String(index).padStart(2, "0");
+      const photo = "/faculty-local/" + id + ".webp";
+      if (existsSync(join(process.cwd(), "public", photo))) {
+        portraits.push({ name: "Photo " + id, photo });
+      }
+    }
   }
   return (
     <FacultyDirectory
       principal={{ name: "Arti Yadav", ...principal, designation: "Principal" }}
-      teachers={faculty}
-      demo={demo}
+      teachers={[...faculty, ...portraits]}
+      demo={portraits.length > 0}
     />
   );
 }
