@@ -10,6 +10,7 @@ type Teacher = {
   designation?: string;
   qualification?: string;
   photo?: string;
+  frame?: [number, number, number];
 };
 
 const symbols: Record<string, typeof BookOpen> = {
@@ -19,18 +20,23 @@ const symbols: Record<string, typeof BookOpen> = {
 
 function FacultyPortrait({ person }: { person: Teacher }) {
   const SymbolIcon = symbols[person.subject ?? ""] ?? BookOpen;
+  const frame = person.frame;
   const principal = person.designation === "Principal";
   return (
     <article className="educator">
       <div className="educator-photo">
         {person.photo ? (
           <Image src={person.photo} alt={person.name} width={480} height={640}
-            sizes="(max-width: 600px) 75vw, (max-width: 960px) 40vw, 280px" />
+            style={frame ? {
+              position: "absolute", width: frame[0] + "%", maxWidth: "none", height: "auto", aspectRatio: "auto",
+              left: frame[1] + "%", top: frame[2] + "%", transform: "none",
+            } : undefined}
+            sizes={frame ? "640px" : "(max-width: 600px) 75vw, (max-width: 960px) 40vw, 280px"} />
         ) : (
           <div className="educator-seal" aria-hidden="true">
             {principal ? <Image src="/school-logo.png" width={92} height={92} alt="" /> :
               <SymbolIcon size={76} strokeWidth={1.1} />}
-            <span>{principal ? "SKIC · 2004" : "SKIC FACULTY"}</span>
+            <span>{principal ? "SKIC · 2004" : "Photo awaited"}</span>
           </div>
         )}
         {principal && <span className="principal-ribbon">Principal</span>}

@@ -1,4 +1,5 @@
-import { existsSync } from "node:fs";
+import { z } from "zod";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import FacultyDirectory from "./FacultyDirectory";
 import Image from "next/image";
@@ -8,6 +9,7 @@ import { publishedTeachers, publishedFounders } from "./PublicProfile";
 type Person = {
   name: string;
   photo?: string;
+  frame?: [number, number, number];
   designation?: string;
   subject?: string;
   qualification?: string;
@@ -61,6 +63,32 @@ export function FounderSection() {
   );
 }
 
+const localRoster = z.array(z.object({
+  name: z.string().trim().min(1),
+  qualification: z.string().trim(),
+  file: z.string().regex(/^staff-\d+\.(webp|jpe?g|png)$/i),
+  // Width, left and top as percentages of the 3:4 card.
+  frame: z.tuple([z.number().min(100).max(300), z.number(), z.number()]).optional(),
+}));
+
+function localStaff(): Person[] {
+  if (!preview) return [];
+  const dir = join(process.cwd(), "public", "faculty-local");
+  const roster = join(dir, "staff.json");
+  if (!existsSync(roster)) return [];
+  try {
+    return localRoster.parse(JSON.parse(readFileSync(roster, "utf8"))).map(
+      ({ file, ...person }) => ({
+        ...person,
+        photo: existsSync(join(dir, file)) ? "/faculty-local/" + file : undefined,
+      })
+    );
+  } catch {
+    console.warn("Check faculty-local/staff.json");
+    return [];
+  }
+}
+
 export default function TeacherSection() {
   const teachers: Person[] = publishedTeachers();
   const principal = teachers.find(p => p.name.toLowerCase() === "arti yadav");
@@ -78,7 +106,7 @@ export default function TeacherSection() {
   return (
     <FacultyDirectory
       principal={{ name: "Arti Yadav", ...principal, designation: "Principal" }}
-      teachers={[...faculty, ...portraits]}
+      teachers={[...faculty, ...localStaff(), ...portraits]}
       demo={portraits.length > 0}
     />
   );
