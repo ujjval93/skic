@@ -6,7 +6,9 @@ const profile = z.object({
   photo: z.string().regex(/^\/profiles\/[\w-]+\.(png|jpe?g|webp)$/i).optional(),
 });
 
-const teachers = z.array(profile.extend({ subject: z.string().trim().min(1) }));
+const field = z.string().trim().min(1).optional();
+const teachers = z.array(profile.extend({ subject: field, qualification: field, designation: field }));
+const founders = z.array(profile.extend({ designation: field, contribution: field, years: field }));
 const toppers = z.array(profile.extend({
   grade: z.union([z.literal(10), z.literal(12)]),
   year: z.number().int().min(1900).max(2100),
@@ -28,6 +30,7 @@ function readList<T>(key: string, schema: z.ZodType<T[]>): T[] {
   return [];
 }
 
+export const publishedFounders = () => readList("SKIC_PUBLIC_FOUNDERS", founders);
 export const publishedTeachers = () => readList("SKIC_PUBLIC_TEACHERS", teachers);
 export const publishedToppers = () => readList("SKIC_PUBLIC_TOPPERS", toppers);
 

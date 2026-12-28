@@ -1,6 +1,7 @@
+import { publishedFounders } from "@/components/layout/PublicProfile";
 import { publicCounts } from "@/lib/publicCounts";
 import EnquirySection from "@/components/layout/EnquirySection";
-import TeacherSection from "@/components/layout/TeacherSection";
+import TeacherSection, { FounderSection } from "@/components/layout/TeacherSection";
 import ResultSection from "@/components/layout/ResultSection";
 import "./home.css";
 import prisma from "@/lib/prisma";
@@ -38,7 +39,7 @@ export default async function HomePage() {
 
   return (
     <div className="school-home" id="top">
-      <PublicNavbar />
+      <PublicNavbar showFounders={process.env.NODE_ENV === "development" || publishedFounders().length > 0} />
       <main id="main">
         <HeroSection />
         <SchoolStatsSection
@@ -46,11 +47,12 @@ export default async function HomePage() {
           teacherCount={teacherCount}
         />
         <AboutSection />
+        <FounderSection />
         <AcademicSection />
         <WhyChooseSection />
+        <TeacherSection />
         <div className="wash">
-          <div className="frame block-space community">
-            <TeacherSection />
+          <div className="frame block-space">
             <ResultSection />
           </div>
         </div>

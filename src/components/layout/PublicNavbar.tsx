@@ -14,7 +14,8 @@ const links = [
   ["Contact", "contact"],
 ];
 
-export default function PublicNavbar() {
+export default function PublicNavbar({ showFounders = false }: { showFounders?: boolean }) {
+  const navigation = showFounders ? [links[0], ["Founders", "founders"], ...links.slice(1)] : links;
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   return (
@@ -69,7 +70,7 @@ export default function PublicNavbar() {
             id="school-links"
             className={open ? "flex" : "hidden xl:flex"}
           >
-            {links.map(([label, id]) => (
+            {navigation.map(([label, id]) => (
               <a key={id} href={"#" + id} onClick={() => setOpen(false)}>
                 {label}
               </a>
