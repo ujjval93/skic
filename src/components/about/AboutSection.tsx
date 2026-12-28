@@ -15,9 +15,14 @@ export default function AboutSection() {
       </figure>
       <div>
         <p className="kicker">About our school</p>
-        <h2>Shri Krishna Inter College</h2>
+        <h2>Shri Krishna Inter College (SKIC)</h2>
         <p>
-          In Purabahoriya, Gaddopur, children can study in Hindi or English from
+          Since 2004, families in Gaddopur, Jaunpur have trusted SKIC with
+          their children’s education. More than 5,000 students have studied here.
+        </p>
+        <p lang="hi" className="school-trust">2004 से शिक्षा और विश्वास का साथ</p>
+        <p>
+          At our Purabahoriya campus, children can study in Hindi or English from
           LKG through Class 12. Our teachers encourage students to ask
           questions, work together and explore their interests beyond the
           classroom.

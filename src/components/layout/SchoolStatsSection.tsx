@@ -1,4 +1,4 @@
-import { GraduationCap, Languages, Users, BookOpen } from "lucide-react";
+import { GraduationCap, Users, Landmark, CalendarDays, BookOpen } from "lucide-react";
 
 export default function SchoolStatsSection({
   studentCount,
@@ -7,15 +7,13 @@ export default function SchoolStatsSection({
   studentCount: number;
   teacherCount: number;
 }) {
+  const years = new Date().getFullYear() - 2004;
   const stats = [
-    { icon: BookOpen, value: "LKG – 12", label: "Classes" },
-    { icon: GraduationCap, value: studentCount, label: "Students" },
-    { icon: Users, value: teacherCount, label: "Faculty members" },
-    {
-      icon: Languages,
-      value: "Hindi & English",
-      label: "Medium of instruction",
-    },
+    { icon: Landmark, value: "2004", label: "Established" },
+    { icon: CalendarDays, value: years + " years", label: "Of teaching & trust" },
+    { icon: GraduationCap, value: "5,000+", label: "Past students" },
+    { icon: Users, value: studentCount.toLocaleString("en-IN"), label: "Current students" },
+    { icon: BookOpen, value: teacherCount, label: "Faculty members" },
   ];
   return (
     <section id="school-stats" aria-label="School at a glance">

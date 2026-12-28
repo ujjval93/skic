@@ -54,7 +54,7 @@ export default function HeroSection() {
       </div>
       <div className="frame cover">
         <p className="campus-location">
-          <MapPin size={16} aria-hidden="true" /> Gaddopur, Jaunpur
+          <MapPin size={16} aria-hidden="true" /> Gaddopur, Jaunpur · Est. 2004
         </p>
         <h1>
           Shri Krishna

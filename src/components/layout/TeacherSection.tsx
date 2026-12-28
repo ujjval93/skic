@@ -29,8 +29,8 @@ function Portrait({ person }: { person: Person }) {
       <div className="portrait-caption">
         {person.designation && <p className="person-role">{person.designation}</p>}
         <h3>{person.name}</h3>
-          {person.years && <small>{person.years}</small>}
-          {person.contribution && <p>{person.contribution}</p>}
+        {person.years && <small>{person.years}</small>}
+        {person.contribution && <p>{person.contribution}</p>}
       </div>
     </article>
   );
@@ -67,7 +67,7 @@ export default function TeacherSection() {
   if (demo) {
     const subjects = ["Mathematics", "English", "Science", "Hindi", "Social Science", "Computer Science"];
     subjects.forEach((subject, i) => faculty.push({
-      name: "Teacher " + (i + 1), subject, designation: "Sample profile",
+      name: "Teacher " + (i + 1), subject, designation: "Teacher",
       qualification: ["M.Sc., B.Ed.", "M.A., B.Ed.", "M.Sc., B.Ed.", "M.A., B.Ed.", "M.A., B.Ed.", "MCA"][i]
     }));
   }
