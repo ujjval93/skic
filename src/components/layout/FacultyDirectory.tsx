@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { Atom, BookOpen, CodeXml, Earth, Languages, Sigma, ChevronLeft, ChevronRight, LayoutGrid, Search, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { Atom, BookOpen, CodeXml, Earth, Languages, Sigma, ChevronLeft, ChevronRight, LayoutGrid, Pause, Play, Search, X } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 type Teacher = {
   name: string;
@@ -60,11 +60,85 @@ export default function FacultyDirectory({ principal, teachers, demo }: {
   const [subject, setSubject] = useState("");
   const rail = useRef<HTMLDivElement>(null);
   const people = [principal, ...teachers];
+  const [offset, setOffset] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [interacting, setInteracting] = useState(false);
+  const [canSlide, setCanSlide] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const start = offset % people.length;
   const subjects = Array.from(new Set(people.flatMap(t => t.subject ? [t.subject] : []))).sort();
   const visible = expanded ? people.filter(t =>
     (!subject || t.subject === subject) &&
     [t.name, t.subject, t.qualification, t.designation].join(" ").toLowerCase().includes(query.trim().toLowerCase())
-  ) : people;
+  ) : [...people.slice(start), ...people.slice(0, start)];
+
+  useEffect(() => {
+    const list = rail.current;
+    if (!list || expanded) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let onScreen = false;
+    const update = () => {
+      setReduced(motion.matches);
+      setInView(onScreen && !document.hidden);
+      setCanSlide(list.scrollWidth > list.clientWidth + 2);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      update();
+    });
+    const resize = new ResizeObserver(update);
+    observer.observe(list);
+    resize.observe(list);
+    document.addEventListener("visibilitychange", update);
+    motion.addEventListener("change", update);
+    update();
+    return () => {
+      observer.disconnect();
+      resize.disconnect();
+      document.removeEventListener("visibilitychange", update);
+      motion.removeEventListener("change", update);
+    };
+  }, [expanded, people.length]);
+
+  // At the first card, rotate the last profile to the front without scrolling
+  // backwards through the entire directory.
+  useLayoutEffect(() => {
+    const list = rail.current;
+    if (!list || list.children.length < 2) return;
+    const stride = list.children[1].getBoundingClientRect().left - list.children[0].getBoundingClientRect().left;
+    list.scrollLeft = 0;
+    const animations = Array.from(list.children, card => card.animate(
+      [{ translate: "-" + stride + "px 0" }, { translate: "0px 0" }],
+      { duration: 550, easing: "cubic-bezier(.22,.7,.26,1)" }
+    ));
+    return () => animations.forEach(animation => animation.cancel());
+  }, [offset]);
+
+  useEffect(() => {
+    const list = rail.current;
+    if (!list || expanded || paused || interacting || !canSlide || !inView || reduced) return;
+    let timer: number;
+    function schedule() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (!list || document.hidden) return;
+        if (list.scrollLeft > 2) {
+          const stride = list.children[1].getBoundingClientRect().left - list.children[0].getBoundingClientRect().left;
+          list.scrollBy({ left: -stride, behavior: "smooth" });
+        } else {
+          setOffset(current => (current + people.length - 1) % people.length);
+        }
+        schedule();
+      }, 3550);
+    }
+    schedule();
+    list.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      window.clearTimeout(timer);
+      list.removeEventListener("scroll", schedule);
+    };
+  }, [expanded, paused, interacting, canSlide, inView, reduced, people.length]);
 
   function move(step: number) {
     const list = rail.current;
@@ -89,7 +163,13 @@ export default function FacultyDirectory({ principal, teachers, demo }: {
           onClick={() => { setExpanded(false); setQuery(""); setSubject(""); }}>
           <X size={17}/> Close directory
         </button>}
-        <div id="faculty-directory">
+        <div id="faculty-directory"
+          onPointerEnter={event => { if (event.pointerType === "mouse") setInteracting(true); }}
+          onPointerLeave={() => setInteracting(false)}
+          onTouchStart={() => setInteracting(true)}
+          onTouchEnd={() => setInteracting(false)}
+          onTouchCancel={() => setInteracting(false)}
+          onFocus={event => { if (event.target.matches(":focus-visible")) setPaused(true); }}>
           {expanded && <div className="faculty-search">
             <label><Search size={18}/><input type="search" aria-label="Search teachers" placeholder={demo ? "Name or photo number" : "Name or subject"}
               value={query} onChange={e => setQuery(e.target.value)} /></label>
@@ -107,9 +187,14 @@ export default function FacultyDirectory({ principal, teachers, demo }: {
           </div>}
           <div key={String(expanded)} ref={rail} className={expanded ? "faculty-grid" : "faculty-rail"}
             role="group" aria-label="Teacher profiles" tabIndex={expanded ? undefined : 0}>
-            {visible.map((person, i) => <FacultyPortrait key={person.name + i} person={person}/>)}
+            {visible.map((person, i) => <FacultyPortrait key={person.name + (expanded ? i : (start + i) % people.length)} person={person}/>)}
           </div>
         </div>
+        {!expanded && canSlide && !reduced && <button type="button" className="faculty-toggle"
+          style={{ marginRight: 10, marginBottom: 8 }} aria-controls="faculty-directory"
+          onClick={() => setPaused(value => !value)}>
+          {paused ? <><Play size={16}/> Play</> : <><Pause size={16}/> Pause</>}
+        </button>}
         {people.length > 1 && !expanded && <button type="button" className="faculty-toggle"
           aria-controls="faculty-directory" onClick={() => setExpanded(true)}>
           <LayoutGrid size={17}/> View all teachers
