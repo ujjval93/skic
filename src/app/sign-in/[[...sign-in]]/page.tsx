@@ -5,9 +5,8 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-type Role = "student" | "teacher" | "parent";
-
-const ROLES: Role[] = ["student", "teacher", "parent"];
+const ROLES = ["student", "teacher"] as const;
+type Role = (typeof ROLES)[number];
 
 const label = (r: string) =>
   r.charAt(0).toUpperCase() + r.slice(1);
@@ -116,7 +115,7 @@ const LoginPage = () => {
 
         if (
           actualRole === "student" ||
-          actualRole === "teacher" || actualRole === "parent"
+          actualRole === "teacher"
         ) {
           setRoleError(
             `This account is registered as ${label(
@@ -203,7 +202,7 @@ const LoginPage = () => {
                 Login as
               </label>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-3">
 
                 {ROLES.map((role) => (
                   <button
