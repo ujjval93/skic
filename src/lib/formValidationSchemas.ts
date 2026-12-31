@@ -64,6 +64,9 @@ export const teacherSchema = z.object({
     .min(1, { message: "Address is required!" }),
 
   img: z.string().optional(),
+  qualification: z.string().trim().max(120).optional(),
+  designation: z.string().trim().max(80).optional(),
+  showOnHomepage: z.boolean().optional(),
 
   bloodType: z
     .string()

@@ -67,9 +67,9 @@ export default function FacultyDirectory({ principal, teachers, demo }: {
   const [inView, setInView] = useState(false);
   const [reduced, setReduced] = useState(false);
   const start = offset % people.length;
-  const subjects = Array.from(new Set(people.flatMap(t => t.subject ? [t.subject] : []))).sort();
+  const subjects = Array.from(new Set(people.flatMap(t => t.subject?.split(", ") ?? []))).sort();
   const visible = expanded ? people.filter(t =>
-    (!subject || t.subject === subject) &&
+    (!subject || t.subject?.split(", ").includes(subject)) &&
     [t.name, t.subject, t.qualification, t.designation].join(" ").toLowerCase().includes(query.trim().toLowerCase())
   ) : [...people.slice(start), ...people.slice(0, start)];
 

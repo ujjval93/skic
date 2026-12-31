@@ -41,6 +41,7 @@ const TeacherForm = ({
     handleSubmit,
     formState: { errors },
   } = useForm<TeacherSchema>({
+    defaultValues: { showOnHomepage: type === "create" || data?.showOnHomepage === true },
     resolver: zodResolver(teacherSchema) as Resolver<TeacherSchema>,
   });
 
@@ -389,6 +390,26 @@ const TeacherForm = ({
                 )}
               </CldUploadWidget>
             </div>
+
+            <fieldset className="col-span-full rounded-xl border border-blue-100 bg-blue-50/50 p-4">
+              <legend className="px-1 text-sm font-semibold text-slate-800">Homepage faculty profile</legend>
+              <label className="flex items-center gap-2 text-sm font-semibold">
+                <input type="checkbox" {...register("showOnHomepage")} className="size-4" />
+                Show on homepage
+              </label>
+              <p className="mt-1 mb-4 text-xs text-slate-600">
+                Publishes the name, profile photo, subjects, designation and qualification.
+                You can hide this profile without disabling the teacher login.
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <InputField label="Qualification" name="qualification" register={register}
+                  defaultValue={data?.qualification} error={errors.qualification}
+                  inputProps={{ maxLength: 120, placeholder: "B.Sc., B.Ed." }} />
+                <InputField label="Designation" name="designation" register={register}
+                  defaultValue={data?.designation ?? "Teacher"} error={errors.designation}
+                  inputProps={{ maxLength: 80, placeholder: "Teacher" }} />
+              </div>
+            </fieldset>
 
             {/* Hidden ID */}
             {data && (

@@ -1,3 +1,4 @@
+import { facultyQuery, facultyCard } from "@/lib/homeFaculty";
 import { publishedFounders } from "@/components/layout/PublicProfile";
 import { publicCounts } from "@/lib/publicCounts";
 import EnquirySection from "@/components/layout/EnquirySection";
@@ -25,8 +26,9 @@ const getCounts = publicCounts(() =>
 );
 
 export default async function HomePage() {
-  const [[studentCount, teacherCount], announcements] = await Promise.all([
+  const [[studentCount, teacherCount], faculty, announcements] = await Promise.all([
     getCounts(),
+    prisma.teacher.findMany(facultyQuery),
     prisma.announcement.findMany({
       where: { classId: null, date: { lte: new Date() } },
       take: 3,
@@ -50,7 +52,7 @@ export default async function HomePage() {
         <FounderSection />
         <AcademicSection />
         <WhyChooseSection />
-        <TeacherSection />
+        <TeacherSection managed={faculty.map(facultyCard)} />
         <div className="wash">
           <div className="frame block-space">
             <ResultSection />

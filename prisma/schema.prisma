@@ -43,6 +43,9 @@ model Student {
 }
 
 model Teacher {
+  showOnHomepage Boolean @default(false)
+  qualification String?
+  designation String?
   id        String    @id
   username  String    @unique
   name      String

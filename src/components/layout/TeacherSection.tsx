@@ -89,9 +89,13 @@ function localStaff(): Person[] {
   }
 }
 
-export default function TeacherSection() {
-  const teachers: Person[] = publishedTeachers();
-  const principal = teachers.find(p => p.name.toLowerCase() === "arti yadav");
+export default function TeacherSection({ managed = [] }: { managed?: Person[] } = {}) {
+  const key = (p: Person) => p.name.trim().toLowerCase();
+  const managedNames = new Set(managed.map(key));
+  const manual = [...publishedTeachers(), ...localStaff()].filter(p => !managedNames.has(key(p)));
+  const teachers: Person[] = [...managed, ...manual];
+  const principal = teachers.find(p => p.designation?.toLowerCase() === "principal") ??
+    teachers.find(p => key(p) === "arti yadav");
   const faculty = teachers.filter(p => p !== principal);
   const portraits: Person[] = [];
   if (preview) {
@@ -106,7 +110,7 @@ export default function TeacherSection() {
   return (
     <FacultyDirectory
       principal={{ name: "Arti Yadav", ...principal, designation: "Principal" }}
-      teachers={[...faculty, ...localStaff(), ...portraits]}
+      teachers={[...faculty, ...portraits]}
       demo={portraits.length > 0}
     />
   );
