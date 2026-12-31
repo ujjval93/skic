@@ -21,7 +21,7 @@ const photos = [
 
 export default function HeroSection() {
   const [slide, setSlide] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(true);
   useEffect(() => {
     if (!playing) return;
     const timer = setInterval(
